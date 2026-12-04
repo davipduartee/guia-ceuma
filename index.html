@@ -148,7 +148,7 @@ video{width:100%;max-height:520px;border-radius:18px;background:#000;display:blo
 .miniin img{width:100%;height:100%;display:block}
 .miniin i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#1A73E8;border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
 .card.sv{padding:12px 14px}
-[hidden]{display:none!important}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* guia: mesma identidade do totem */
 body{background:#F4F4F1;color:#0E1A2B}
@@ -158,7 +158,7 @@ body{background:#F4F4F1;color:#0E1A2B}
 .gbrand img{height:52px;width:auto;background:#fff;border-radius:12px;padding:3px 5px;flex:none}
 .gbrand b{display:block;font:900 20px/1.05 'Inter Tight',Inter,sans-serif;letter-spacing:-.03em}
 .gbrand small{display:block;font-size:12px;color:#5C6270;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gmenu{height:42px;padding:0 14px 0 12px;border-radius:999px;border:1px solid #E2E2DD;background:#fff;display:flex;align-items:center;gap:6px;cursor:pointer;flex:none;font:inherit;font-size:13.5px;font-weight:600;color:#0E1A2B}
+.gmenu{width:46px;height:46px;border-radius:50%;border:1px solid #E2E2DD;background:#fff;display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
 .gaqui{display:flex;align-items:center;gap:8px;align-self:flex-start;background:#0E1A2B;color:#fff;border-radius:999px;padding:7px 14px 7px 10px;font-size:13px}
 .gaqui span{width:10px;height:10px;border-radius:50%;background:#FFCF26;position:relative}.gaqui span::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(255,207,38,.7);animation:gpu 1.8s ease-out infinite}
 @keyframes gpu{100%{transform:scale(3);opacity:0}}
@@ -245,6 +245,40 @@ body{background:#F4F4F1;color:#0E1A2B}
 .ginfo dd{margin:0;font-size:14.5px;line-height:1.45;white-space:pre-line}
 .gaviso{margin:0;display:flex;gap:10px;align-items:flex-start;border-top:1px solid #E2E2DD;padding-top:12px;font-size:13px;color:#5C6270}.gaviso b{color:#0E1A2B;white-space:nowrap;flex:none;position:static;width:auto;height:auto;background:none;display:inline}.gaviso span{flex:1}
 .gfoot{margin-top:auto;padding-top:10px;text-align:right;font-size:11.5px;color:#5C6270}.gfoot b{color:#0E1A2B}
+.gevt{border:0;width:100%;font:inherit;text-align:left;cursor:pointer}
+.gevgo{position:relative;flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 16px;border-radius:999px;background:#FFCF26;color:#0E1A2B;font-size:13.5px;font-weight:800;white-space:nowrap}
+.gdrw{position:fixed;inset:0;z-index:50;display:flex;justify-content:flex-end}
+.gscrim{position:absolute;inset:0;background:rgba(14,26,43,.4);backdrop-filter:blur(2px);animation:gfd .3s ease both}
+@keyframes gfd{from{opacity:0}}@keyframes gsl{from{translate:100% 0}}
+.gpanel{position:relative;z-index:1;width:min(84%,380px);height:100%;box-sizing:border-box;background:#fff;padding:18px 14px;display:flex;flex-direction:column;gap:16px;box-shadow:-20px 0 60px rgba(14,26,43,.18);animation:gsl .38s cubic-bezier(.2,.7,.2,1) both;overflow-y:auto}
+.gitem{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 10px;border-radius:14px;border:0;background:transparent;color:#0E1A2B;font:inherit;cursor:pointer;width:100%;text-align:left}
+.gitem[aria-current=page]{background:#0E1A2B;color:#fff}
+.gitem .ic{width:38px;height:38px;border-radius:50%;background:#EEF0F3;color:#0E1A2B;font:900 12px 'Inter Tight',Inter,sans-serif;display:grid;place-items:center;flex:none}
+.gitem[aria-current=page] .ic{background:#FFCF26}
+.gitem b{display:block;font-size:15px}.gitem small{display:block;font-size:12px;color:#5C6270}.gitem[aria-current=page] small{color:#B9C2D0}
+.gevg h2{margin:0 0 8px;font:800 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:#5C6270}
+.gevc{text-align:left;background:#fff;border:1px solid #E2E2DD;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.gevc.gdest{background:#0E1A2B;color:#fff;border-color:#0E1A2B}
+.gevc img{margin:-4px -6px 4px;width:calc(100% + 12px);height:170px;object-fit:cover;border-radius:12px;display:block}
+.gevc .tp{align-self:flex-start;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:#E3ECFF;color:#123A80;text-transform:uppercase;letter-spacing:.06em}
+.gevc.gdest .tp{background:#FFCF26;color:#0E1A2B}
+.gevc strong{font:800 18px/1.15 'Inter Tight',Inter,sans-serif;letter-spacing:-.02em}
+.gevc .ql{font-size:13px;color:#5C6270}.gevc.gdest .ql{color:#C9D0DB}
+.gevc p{margin:0;font-size:14px;line-height:1.45}
+.gevc ul{margin:4px 0 0;padding-left:18px;font-size:13.5px;line-height:1.5}
+.gevc.passou{opacity:.6}
+.grow{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:68px;padding:10px 14px;border-radius:18px;border:1px solid #E2E2DD;background:#fff;font:inherit;color:#0E1A2B;text-align:left;cursor:pointer}
+.grow .nm{font:800 16.5px 'Inter Tight',Inter,sans-serif;letter-spacing:-.01em;display:block}.grow small{font-size:12.5px;color:#5C6270;display:block}
+.gfig{margin:0;background:#fff;border:1px solid #E2E2DD;border-radius:20px;padding:10px}
+.gfig figcaption{font-size:12px;color:#5C6270;padding:6px 4px 2px}
+.gplanta{position:relative;width:100%;aspect-ratio:1400/891;border-radius:14px;overflow:hidden;background:#DDE4EC}
+.gplanta img{position:absolute;inset:0;width:100%;height:100%}
+.gpdot{position:absolute;width:20px;height:20px;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1.5px rgba(14,26,43,.55),0 2px 6px rgba(0,0,0,.25);display:grid;place-items:center;font:800 10px Inter,sans-serif}
+.gpdot.me{box-shadow:0 0 0 3px #1D5FD1;width:26px;height:26px;font-size:12px;z-index:2}
+.gsum{background:#fff;border:1px solid #E2E2DD;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.gsum #gSum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.gsum .it{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.3}.gsum .it b{display:block;font-size:13px}.gsum .it small{color:#5C6270}
+.gsum .n{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:800 10px Inter,sans-serif;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(14,26,43,.4)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -252,7 +286,7 @@ body{background:#F4F4F1;color:#0E1A2B}
 <main class="g">
   <header class="ghd">
     <div class="gbrand"><img src="logo-ceuma.png" alt="Ceuma Universidade"><div><b>Guia do Campus</b><small id="gSub">Ceuma Renascença · caminhos a partir da entrada principal</small></div></div>
-    <button class="gmenu" id="gReset" type="button" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E1A2B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Recomeçar</button>
+    <button class="gmenu" id="gMenuBtn" type="button" aria-label="Abrir menu" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1A2B" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
   </header>
   <div class="gaqui" id="gAqui" hidden><span></span><b id="gAquiTxt"></b></div>
 
@@ -272,10 +306,11 @@ body{background:#F4F4F1;color:#0E1A2B}
     <h1 class="gh2">Para onde você quer ir?</h1>
     <label class="gsearch"><input id="gQ" aria-label="Buscar setor ou assunto" placeholder="Setor ou assunto, ex.: diploma" autocomplete="off"><span class="gsbtn"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar</span></label>
     <div class="gchips" id="gChips"></div>
-    <div class="gevt">
+    <button type="button" class="gevt" id="gEvt">
       <span class="ge1"></span><span class="ge2"></span>
       <span class="gevtx"><span class="gagora"><i></i>Agora</span><strong>Campanha de doação de sangue</strong><small>Pátio principal, tenda ao lado das telas de TV · 2 a 6 de dezembro, das 08h até as 17h</small></span>
-    </div>
+      <span class="gevgo">Ver eventos<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </button>
     <div class="glista" id="gLista"></div>
   </section>
 
@@ -299,8 +334,35 @@ body{background:#F4F4F1;color:#0E1A2B}
     <article class="ginfo"><dl id="sInfo"></dl><p class="gaviso" id="sAviso" hidden><b>Atenção.</b><span></span></p></article>
   </section>
 
+  <section id="vEventos" class="gv" hidden>
+    <button class="gback" data-back type="button"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E1A2B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Voltar</button>
+    <div class="gtit" style="padding:0"><p class="geye">Agenda do campus</p><h1 class="gh2">Eventos</h1></div>
+    <div id="gEventos" style="display:flex;flex-direction:column;gap:18px"></div>
+  </section>
+
+  <section id="vSetores" class="gv" hidden>
+    <button class="gback" data-back type="button"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E1A2B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Voltar</button>
+    <div class="gtit" style="padding:0"><p class="geye" id="gNSet"></p><h1 class="gh2">Todos os setores</h1></div>
+    <label class="gsearch" style="padding:4px 18px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5C6270" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gFs" aria-label="Filtrar setores" placeholder="Filtrar por nome" autocomplete="off" style="padding:11px 0"></label>
+    <div id="gTodos" style="display:flex;flex-direction:column;gap:8px"></div>
+  </section>
+
+  <section id="vMapa" class="gv" hidden>
+    <button class="gback" data-back type="button"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E1A2B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Voltar</button>
+    <div class="gtit" style="padding:0"><h1 class="gh2">Mapa do campus</h1><p class="gsub" style="font-size:14px">Planta geral do Campus Renascença.</p></div>
+    <figure class="gfig"><div class="gplanta" id="gPlanta"><img src="planta.jpg" alt="Planta de implantação do Ceuma Renascença"></div><figcaption>Os números indicam os pontos do sumário abaixo.</figcaption></figure>
+    <section class="gsum"><p class="geye" style="font-weight:700">Sumário</p><div id="gSum"></div></section>
+  </section>
+
   <footer class="gfoot"><b>Sem cadastro.</b> Usamos essa escolha só para contar, de forma anônima, quem usa o guia.</footer>
 </main>
+<div class="gdrw" id="gDrw" hidden>
+  <div class="gscrim" id="gScrim"></div>
+  <nav class="gpanel" aria-label="Menu">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="display:flex;flex-direction:column;line-height:1.25"><strong style="font-size:15px" id="gPerfil"></strong><span style="font-size:12.5px;color:#5C6270">Sem login · anônimo</span></span><button type="button" class="gmenu" id="gFechar" aria-label="Fechar menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E1A2B" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="gItens" style="display:flex;flex-direction:column;gap:4px"></div>
+  </nav>
+</div>
 
 <div class="nav" id="nav" hidden role="dialog" aria-label="Navegação passo a passo">
   <div id="gm">
@@ -370,7 +432,7 @@ const SET = [
     rota: [[56.8, 10.6], [56.7, 13], [56.5, 15.5], [56.2, 18.5], [55.8, 21.5], [55.3, 24.2], [53.5, 24.8], [51.5, 25], [49.5, 25.1], [47.8, 25.1], [44, 25.1], [41.5, 25.2], [40.5, 25.4], [39.5, 25.6], [37.5, 25.8], [35.5, 26]],
     passos: ['Passe pela catraca da Entrada 1.', 'Siga reto pelo corredor coberto, em cima da faixa no chão.', 'Continue reto, passando pelos bancos, até o saguão.', 'Entre no saguão principal seguindo a faixa.', 'Siga a faixa em direção ao painel "Sejam bem-vindos".', 'Continue reto, passando pela estátua do Pensador.', 'Passe por baixo da frase de Pitágoras, seguindo a faixa.', 'Siga reto pelo saguão, passando pelos balcões.', 'Vá em frente até o corredor ao lado dos elevadores.', 'Entre no corredor com a parede azul à direita.', 'Siga pelo corredor, passando pelo CIX, até o fim.', 'Suba a escada do Oxygeni Hub.', 'No patamar da parede roxa, continue subindo.', 'Chegando ao topo, siga em frente.', 'Siga reto até a entrada com o arco de balões roxos.', 'A entrada do Oxygeni Hub, com a recepção logo após a porta de vidro.'],
     horario: 'Seg a sex 07h30–21h · Sáb 07h30–12h', quem: 'Gabriel Costa', contato: '(98) 98413-6891', assuntos: 'Crachá da Oxygeni, dúvidas gerais do curso', foto: 'oxygeni-entrada.jpg', ref: '1º andar do Ceuma 3: a recepção fica logo na entrada do Oxygeni Hub.', mapa: [35.5, 26] },
-  { id: 'cix', nome: 'CIX · Ceuma Innovation Experience', onde: 'Ceuma 3 · Térreo', p: 2, andar: 'Térreo', horario: 'A confirmar', quem: 'Equipe do CIX', contato: 'A confirmar', assuntos: 'Inovação, empreendedorismo, projetos e startups', foto: 'cix-11.jpg', mapa: [45.9, 25.1],
+  { id: 'cix', nome: 'CIX · Ceuma Innovation Experience', onde: 'Ceuma 3 · Térreo', p: 2, andar: 'Térreo', horario: 'A confirmar', quem: 'Equipe do CIX', contato: 'A confirmar', assuntos: 'Inovação, empreendedorismo, projetos e startups', foto: 'cix-11.jpg', mapa: [45.9, 25.1], video: 'trajeto-cix.mp4',
     nav: [['cix-01.jpg', 0, 'Passe pela catraca da Entrada 1'], ['cix-02.jpg', 0, 'Siga reto pelo corredor coberto, em cima da faixa no chão'], ['cix-03.jpg', 0, 'Continue reto, passando pelos bancos, até o saguão'], ['cix-04.jpg', 0, 'Entre no saguão principal seguindo a faixa'], ['cix-05.jpg', 30, 'Siga a faixa em direção ao painel "Sejam bem-vindos"'], ['cix-06.jpg', 0, 'Continue reto, passando pela estátua do Pensador'], ['cix-07.jpg', 0, 'Passe por baixo da frase de Pitágoras, seguindo a faixa'], ['cix-08.jpg', 0, 'Siga reto pelo saguão, passando pelos balcões'], ['cix-09.jpg', 0, 'Vá em frente até o corredor ao lado dos elevadores'], ['cix-10.jpg', 0, 'Entre no corredor com a parede azul à direita e siga até o fim'], ['cix-11.jpg', 'fim', 'Você chegou! O CIX é a fachada de vidro com o losango preto']],
     rota: [[56.8, 10.6], [56.7, 13], [56.5, 15.5], [56.2, 18.5], [55.8, 21.5], [55.3, 24.2], [53.5, 24.8], [51.5, 25], [49.5, 25.1], [47.8, 25.1], [45.9, 25.1]],
     passos: ['Siga reto pelo corredor coberto, em cima da faixa no chão.', 'Continue reto, passando pelos bancos, até o saguão.', 'Entre no saguão principal seguindo a faixa.', 'Siga a faixa em direção ao painel "Sejam bem-vindos".', 'Continue reto, passando pela estátua do Pensador.', 'Passe por baixo da frase de Pitágoras, seguindo a faixa.', 'Siga reto pelo saguão, passando pelos balcões.', 'Vá em frente até o corredor ao lado dos elevadores.', 'Entre no corredor com a parede azul à direita e siga até o fim.', 'O CIX fica no fim do corredor: fachada de vidro com o losango preto.'] }
@@ -392,7 +454,30 @@ const SUG = { ac: ['coord', 'cat', 'nadd'], av: ['cat', 'coord', 'reit'], pc: ['
 const MIN = [1, 4, 4, 4, 5];
 const norm = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const code = s => 'C' + (s.p + 1) + '·' + (s.andar === 'Térreo' ? 'T' : parseInt(s.andar, 10) + 'º');
-let ponto = null, destino = null, tipo = null, pk = null, cat = 'Todos', q = '';
+let ponto = null, destino = null, tipo = null, pk = null, cat = 'Todos', q = '', view = 'inicio', fs = '', voltarPara = 'inicio';
+const PERFIS = { ac: 'Aluno calouro', av: 'Aluno veterano', pc: 'Professor calouro', pv: 'Professor veterano', vi: 'Visitante / evento' };
+const EVENTOS = [
+  { titulo: 'Campanha de doação de sangue', tipo: 'Saúde', status: 'agora', quando: '2 a 6 de dezembro, das 08h até as 17h', local: 'Pátio principal, tenda ao lado das telas de TV', foto: 'evento-sangue.jpg', resumo: 'Doe sangue sem sair do campus. Uma doação pode ajudar até quatro pessoas.', levar: ['Documento oficial com foto', 'Ter entre 16 e 69 anos (menores de 18 com autorização do responsável)', 'Pesar mais de 50 kg', 'Estar descansado e alimentado, sem comida gordurosa nas 3 horas antes', 'Não ter tomado bebida alcoólica nas 12 horas antes'] },
+  { titulo: 'Pré-pitch', tipo: 'Pitch', status: 'agora', quando: 'Hoje, 4 de dezembro', local: 'Local a confirmar', resumo: 'Apresentação de validação das ideias antes do pitch final.' },
+  { titulo: 'Maratona de programação', tipo: 'Competição', status: 'breve', quando: '7 de dezembro', local: 'Local a confirmar', resumo: 'Desafios de programação em equipe.' },
+  { titulo: 'Preparação do pitch final', tipo: 'Pitch', status: 'breve', quando: '9 de dezembro', local: 'Local a confirmar', resumo: 'Ajustes e ensaio para o pitch final.' },
+  { titulo: 'GMZ Day', tipo: 'Evento', status: 'breve', quando: '10 de dezembro, pela manhã', local: 'Local a confirmar', resumo: 'Dia de evento GMZ no campus.' },
+  { titulo: 'Report final e Talent Matching', tipo: 'Carreira', status: 'breve', quando: '11 de dezembro', local: 'Local a confirmar', resumo: 'Entrega do report final e conexão com empresas.' },
+  { titulo: 'Apresentação dos projetos: BD + APIs + ARQ e React', tipo: 'Avaliação', status: 'breve', quando: '14 de dezembro', local: 'Local a confirmar', resumo: 'Apresentação dos projetos das trilhas de banco de dados, APIs, arquitetura e React.' },
+  { titulo: 'PDCASE: Avaliação de fundamentos técnicos', tipo: 'Estágio', status: 'breve', quando: '14 de dezembro, às 17h', local: 'Local a confirmar', resumo: 'Seleção do estágio PDCASE, somente para inscritos.' },
+  { titulo: 'Prazo final das trilhas da Coursera', tipo: 'Prazo', status: 'breve', quando: '15 de dezembro', local: 'Local a confirmar', resumo: 'Data final para concluir as trilhas da Coursera.' },
+  { titulo: 'Checkpoint final', tipo: 'Avaliação', status: 'breve', quando: '16 de dezembro', local: 'Local a confirmar', resumo: 'Último checkpoint antes do fechamento das notas.' },
+  { titulo: 'PDCASE: Teste de aptidão por perfil', tipo: 'Estágio', status: 'breve', quando: '17 de dezembro, às 17h', local: 'Local a confirmar', resumo: 'Seleção do estágio PDCASE, somente para inscritos.' },
+  { titulo: 'Conferência e fechamento das notas', tipo: 'Prazo', status: 'breve', quando: '17 de dezembro', local: 'Local a confirmar', resumo: 'Conferência final das notas do semestre.' },
+  { titulo: 'Notas finais e defesa dos PINs', tipo: 'Avaliação', status: 'breve', quando: '18 de dezembro', local: 'Local a confirmar', resumo: 'Divulgação das notas finais e defesa dos PINs de Python + React e BD + API + ARQ.' },
+  { titulo: 'Refatoração', tipo: 'Projeto', status: 'breve', quando: '4 a 29 de janeiro de 2027', local: 'Local a confirmar', resumo: 'Período de refatoração dos projetos.' },
+  { titulo: 'PDCASE: Entrevista', tipo: 'Estágio', status: 'breve', quando: 'Janeiro de 2027, data a confirmar', local: 'Local a confirmar', resumo: 'Seleção do estágio PDCASE, somente para inscritos.' },
+  { titulo: 'Defesa de PIN: Desenvolvimento Web', tipo: 'Avaliação', status: 'passou', quando: '3 de dezembro', local: 'Local a confirmar', resumo: 'Apresentação e defesa dos projetos integradores de Desenvolvimento Web.' },
+  { titulo: 'PDCASE: Desafio de lógica', tipo: 'Estágio', status: 'passou', quando: '3 de dezembro, às 17h', local: 'Local a confirmar', resumo: 'Seleção do estágio PDCASE, somente para inscritos.' }
+];
+const MDESC = ['Entrada de pessoas pela frente', 'Entrada de pessoas pela parte traseira', 'Entrada lateral de frente para pós-graduação', 'Entrada de carros pela frente', 'Entrada estacionamento de carros pela traseira', 'Estátua do Pensador / pátio principal', 'Refeitórios (restaurantes e comércio)', 'CIX auditório'];
+const TINTA = c => (['#FFCF26', '#5CC8F0', '#C9A0F5'].includes(c) ? '#0E1A2B' : '#FFFFFF');
+
 
 function passos(s) {
   const p = PONTOS.find(x => x.id === (ponto || 'entrada1'));
@@ -402,8 +487,8 @@ function passos(s) {
   return [ini, ...s.passos.slice(i >= 0 ? i + 1 : 0)];
 }
 function show(v) {
-  ['vTipo', 'vInicio', 'vSetor'].forEach(id => { $(id).hidden = id !== v; });
-  $('gReset').hidden = v === 'vTipo';
+  ['vTipo', 'vInicio', 'vSetor', 'vEventos', 'vSetores', 'vMapa'].forEach(id => { $(id).hidden = id !== v; });
+  $('gMenuBtn').hidden = v === 'vTipo';
   window.scrollTo({ top: 0 });
 }
 function drawTipo() {
@@ -447,14 +532,56 @@ function drawSetor() {
   $('sAviso').hidden = !e.aviso; $('sAviso').lastChild.textContent = e.aviso;
   show('vSetor');
 }
-function render() { if (!pk) drawTipo(); else if (!destino) drawInicio(); else drawSetor(); }
-$('gOpts').addEventListener('click', e => { const b = e.target.closest('.gopt'); if (!b) return; const v = b.dataset.v; if (v.startsWith('t:')) tipo = v.slice(2); else { pk = v; tipo = null; } render(); });
+function drawEventos() {
+  $('gEventos').innerHTML = [['agora', 'Acontecendo agora'], ['breve', 'Em breve'], ['passou', 'Já passaram']].map(([k, t]) => {
+    const it = EVENTOS.filter(e => e.status === k); if (!it.length) return '';
+    return `<div class="gevg"><h2>${t}</h2>${it.map((e, i) => `<article class="gevc${k === 'agora' && i === 0 ? ' gdest' : ''}${k === 'passou' ? ' passou' : ''}">${e.foto ? `<img src="${e.foto}" alt="${esc(e.titulo)}">` : ''}<span class="tp">${esc(e.tipo)}</span><strong>${esc(e.titulo)}</strong><span class="ql">${esc(e.quando)} · ${esc(e.local)}</span><p>${esc(e.resumo)}</p>${e.levar ? `<p style="font-weight:700;margin-top:4px">O que levar</p><ul>${e.levar.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</article>`).join('')}</div>`;
+  }).join('');
+  show('vEventos');
+}
+function drawSetores() {
+  $('gNSet').textContent = SET.length + ' setores cadastrados';
+  const f = norm(fs.trim());
+  $('gTodos').innerHTML = [...SET].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).filter(s => !f || norm(s.nome).includes(f)).map(s => `<button type="button" class="grow" data-id="${s.id}"><span class="gcode">${code(s)}</span><span style="flex:1;min-width:0"><span class="nm">${esc(s.nome.replace(' · Ceuma Innovation Experience', ''))}</span><small>${esc(s.onde)} · ${esc(s.horario)}</small></span>${GO}</button>`).join('') || '<div style="padding:16px;font-size:14px;color:#5C6270">Nenhum setor com esse nome.</div>';
+  show('vSetores');
+}
+function drawMapa() {
+  const m = $('gPlanta'); m.querySelectorAll('.gpdot').forEach(e => e.remove());
+  const pts = []; PONTOS.forEach((p, i) => { pts.push([p, i, p.x, p.y]); if (p.id === 'refeitorios') pts.push([p, i, 51.6, 29.9]); });
+  m.insertAdjacentHTML('beforeend', pts.map(([p, i, x, y]) => `<span class="gpdot${p.id === ponto ? ' me' : ''}" style="left:${x}%;top:${y}%;background:${p.cor};color:${TINTA(p.cor)}" title="${esc(p.nome)}">${i + 1}</span>`).join(''));
+  $('gSum').innerHTML = PONTOS.map((p, i) => `<div class="it"><span class="n" style="background:${p.cor};color:${TINTA(p.cor)}">${i + 1}</span><span><b>${esc(p.nome)}${p.id === ponto ? ' · você' : ''}</b><small>${esc(MDESC[i])}</small></span></div>`).join('');
+  show('vMapa');
+}
+function render() {
+  if (!pk) return drawTipo();
+  if (destino) return drawSetor();
+  if (view === 'eventos') return drawEventos();
+  if (view === 'setores') return drawSetores();
+  if (view === 'mapa') return drawMapa();
+  drawInicio();
+}
+const ITENS = [['inicio', 'IN', 'Início', 'Setores, horários e contatos'], ['setores', 'TS', 'Todos os setores', 'Lista completa, de A a Z'], ['mapa', 'MC', 'Mapa do campus', 'Prédios e pontos de referência'], ['eventos', 'EV', 'Eventos', 'O que acontece no campus'], ['perfil', 'TP', 'Trocar perfil', 'Aluno, professor ou visitante']];
+function abrirMenu() {
+  $('gPerfil').textContent = PERFIS[pk] || '';
+  $('gItens').innerHTML = ITENS.map(([id, sg, n, d]) => `<button type="button" class="gitem" data-v="${id}" aria-current="${!destino && id === view ? 'page' : 'false'}"><span class="ic">${sg}</span><span><b>${n}</b><small>${d}</small></span></button>`).join('');
+  $('gDrw').hidden = false;
+}
+const fecharMenu = () => { $('gDrw').hidden = true; };
+$('gMenuBtn').addEventListener('click', abrirMenu);
+$('gFechar').addEventListener('click', fecharMenu);
+$('gScrim').addEventListener('click', fecharMenu);
+$('gItens').addEventListener('click', e => { const b = e.target.closest('.gitem'); if (!b) return; fecharMenu(); destino = null; if (b.dataset.v === 'perfil') { pk = null; tipo = null; view = 'inicio'; } else { view = b.dataset.v; if (view === 'setores') { fs = ''; $('gFs').value = ''; } } render(); });
+$('gEvt').addEventListener('click', () => { view = 'eventos'; render(); });
+document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { view = 'inicio'; render(); }));
+$('gFs').addEventListener('input', e => { fs = e.target.value; drawSetores(); $('gFs').focus(); });
+$('gTodos').addEventListener('click', e => { const b = e.target.closest('.grow'); if (b) { voltarPara = 'setores'; destino = b.dataset.id; render(); } });
+
+$('gOpts').addEventListener('click', e => { const b = e.target.closest('.gopt'); if (!b) return; const v = b.dataset.v; if (v.startsWith('t:')) tipo = v.slice(2); else { pk = v; tipo = null; view = 'inicio'; } render(); });
 $('gVoltarTipo').addEventListener('click', () => { tipo = null; render(); });
 $('gChips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { cat = b.dataset.c; drawInicio(); } });
 $('gQ').addEventListener('input', e => { q = e.target.value; drawInicio(); $('gQ').focus(); });
-$('gLista').addEventListener('click', e => { const b = e.target.closest('.gcc'); if (b) { destino = b.dataset.id; render(); } });
-$('gVoltar').addEventListener('click', () => { destino = null; render(); });
-$('gReset').addEventListener('click', () => { pk = null; tipo = null; destino = null; render(); });
+$('gLista').addEventListener('click', e => { const b = e.target.closest('.gcc'); if (b) { voltarPara = 'inicio'; destino = b.dataset.id; render(); } });
+$('gVoltar').addEventListener('click', () => { destino = null; view = voltarPara; render(); });
 function fromHash() {
   const h = (location.hash || '').slice(1); ponto = PONTOS.some(p => p.id === h) ? h : null;
   const p = PONTOS.find(x => x.id === ponto);
