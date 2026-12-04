@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ceuma · Você está aqui</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm wayfinding, like a station sign you read in two seconds
+   IDEA: a campus "você está aqui" placard that answers where to go next
+   PICTURE: the real campus plan with a pulsing dot where the QR was scanned
+   COLOUR and TYPE: Ceuma navy ink, Ceuma blue, sign yellow; Inter Tight for titles, Inter for text
+   LAYOUT: one column for phones: where you are, plan, destinations, then the route sheet */
+:root{color-scheme:light dark;--bg:light-dark(#F4F4F1,#0B1422);--card:light-dark(#FFFFFF,#132036);--ink:light-dark(#0E1A2B,#EEF2F8);--mut:light-dark(#5C6270,#A9B3C4);--line:light-dark(#E2E2DD,#24344F);--blue:#1D5FD1;--yel:#FFCF26;--navy:#0E1A2B}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font:800 15px/1.1 'Inter Tight',Inter,sans-serif;letter-spacing:-.01em}
+.brand small{display:block;font:500 12px Inter,sans-serif;color:var(--mut);letter-spacing:0}
+.trocar{height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.aqui{position:relative;overflow:hidden;background:var(--navy);color:#fff;border-radius:24px;padding:18px 18px 16px}
+.aqui::after{content:"";position:absolute;right:-40px;top:-50px;width:150px;height:150px;border-radius:50%;background:var(--yel);opacity:.18}
+.tag{display:inline-flex;align-items:center;gap:8px;background:var(--yel);color:var(--navy);font:800 12.5px Inter,sans-serif;border-radius:999px;padding:4px 11px}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--navy);animation:bl 1.4s infinite}
+@keyframes bl{50%{opacity:.25}}
+h1{margin:10px 0 4px;font:900 clamp(30px,8vw,40px)/1.02 'Inter Tight',Inter,sans-serif;letter-spacing:-.035em;text-wrap:balance}
+.aqui p{margin:0;color:#C9D0DB;font-size:14.5px;position:relative}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:8px}
+.map{position:relative;aspect-ratio:1400/891;border-radius:14px;overflow:hidden;background:#fff}
+.map img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dot{position:absolute;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(14,26,43,.5)}
+.dot.me{width:22px;height:22px;border:3px solid #fff;box-shadow:0 0 0 2px var(--navy);z-index:3}
+.dot.me::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px solid var(--blue);animation:pu 1.6s ease-out infinite}
+.dot.alvo{width:22px;height:22px;border:3px solid var(--navy);z-index:2;background:var(--yel)!important}
+@keyframes pu{from{transform:scale(.6);opacity:1}to{transform:scale(1.8);opacity:0}}
+.lbl{position:absolute;transform:translate(-50%,14px);background:var(--navy);color:#fff;font:700 10.5px Inter,sans-serif;padding:3px 8px;border-radius:999px;white-space:nowrap;z-index:4}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);padding:8px 6px 2px}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg b{width:12px;height:12px;border-radius:50%;display:inline-block}
+h2{margin:6px 0 0;font:800 22px/1.15 'Inter Tight',Inter,sans-serif;letter-spacing:-.02em}
+.lista{display:grid;gap:10px}
+.dest{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s,border-color .15s}
+.dest:hover,.dest:focus-visible{border-color:var(--blue);transform:translateY(-1px);outline:none}
+.dest img{flex:none;width:76px;height:60px;border-radius:12px;object-fit:cover}
+.dest strong{display:block;font:800 16.5px/1.2 'Inter Tight',Inter,sans-serif}
+.dest span span{font-size:13px;color:var(--mut)}
+.dest em{margin-left:auto;flex:none;font-style:normal;font:700 13.5px Inter,sans-serif;color:var(--blue);padding-right:6px}
+.rota{display:flex;flex-direction:column;gap:12px}
+.voltar{align-self:flex-start;height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.foto{width:100%;height:190px;object-fit:cover;border-radius:18px;display:block}
+.passos{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:p}
+.passos li{counter-increment:p;display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:15px}
+.passos li::before{content:counter(p);flex:none;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:800 14px 'Inter Tight',Inter,sans-serif}
+.passos li:last-child::before{content:"✓";background:var(--yel);color:var(--navy)}
+.info{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:86px 1fr;gap:6px 10px;font-size:14px}
+.info dt{color:var(--mut);font-size:12.5px;font-weight:600;padding-top:1px}.info dd{margin:0}
+video{width:100%;max-height:520px;border-radius:18px;background:#000;display:block}
+.nota{font-size:12.5px;color:var(--mut);text-align:center;margin:4px 0 0}
+.ecol{position:relative;height:160px;flex:none;margin-bottom:4px}
+.emap{position:absolute;left:50%;top:0;height:100%;aspect-ratio:1400/891;margin-left:-126px;rotate:-2deg;border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 10px 24px rgba(14,26,43,.10)}
+.emap img{position:absolute;inset:0;width:100%;height:100%}
+.eflo{position:absolute;z-index:2;left:4%;bottom:2px;rotate:-7deg;background:var(--blue);color:#fff;border-radius:999px;padding:6px 14px;font:800 15px 'Inter Tight',Inter,sans-serif;animation:bob 3.2s ease-in-out infinite}
+.eb1{position:absolute;z-index:2;right:6%;bottom:14px;width:32px;height:32px;border-radius:50%;background:var(--yel);animation:bob 3.8s ease-in-out infinite .6s}
+.eb2{position:absolute;z-index:2;right:14%;top:-6px;width:16px;height:16px;border-radius:50%;background:var(--navy)}
+@keyframes bob{50%{translate:0 -5px}}
+.eh1{margin:4px 0 8px;font:900 40px/.98 'Inter Tight','Arial Black',Inter,sans-serif;letter-spacing:-.035em}
+.esub{margin:0;font-size:16px;color:var(--mut)}
+.epick{display:grid;gap:8px}
+.epick button{display:flex;align-items:center;gap:16px;width:100%;min-height:74px;padding:10px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .15s,border-color .2s}
+.epick button:hover,.epick button:focus-visible{border-color:var(--blue);outline:none}
+.epick button:active{transform:scale(.98)}
+.epick .n{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:900 18px 'Inter Tight',Inter,sans-serif}
+.epick strong{font:800 21px/1.15 'Inter Tight',Inter,sans-serif;letter-spacing:-.02em}
+.epick .d{display:block;font-size:13.5px;color:var(--mut);margin-top:1px;line-height:1.3}
+.epick .qr{flex:none;background:var(--yel);color:var(--navy);font:800 11px Inter,sans-serif;border-radius:999px;padding:3px 9px}
+.epick .go{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;background:light-dark(#EEF0F3,#24344F);display:grid;place-items:center}
+.edot{position:absolute;width:15px;height:15px;border-radius:50%;transform:translate(-50%,-50%);display:grid;place-items:center;font:800 8px Inter,sans-serif;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(14,26,43,.5)}
+.edot.on{width:22px;height:22px;font-size:11px;box-shadow:0 0 0 3px var(--blue);z-index:3}
+.navbtn:disabled{background:#AEB6C2;box-shadow:none;cursor:default}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pick button{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 10px;text-align:left}
+.pick button b{flex:none;width:12px;height:12px;border-radius:50%}
+.navbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border:0;border-radius:16px;background:var(--blue);color:#fff;font:800 17px 'Inter Tight',Inter,sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(29,95,209,.3)}
+.nav{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;color:#fff;touch-action:pan-y}
+.nav .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
+.nav .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 48%,rgba(8,14,24,.92) 78%)}
+.nav .bar{position:relative;display:flex;gap:4px;padding:12px 14px 0}
+.nav .bar i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.35)}
+.nav .bar i.on{background:#fff}
+.nav .hd{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}
+.nav .hd b{font:800 15px 'Inter Tight',Inter,sans-serif}.nav .hd small{display:block;font:500 12px Inter;opacity:.8}
+.nav .x{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font:700 20px Inter;cursor:pointer;backdrop-filter:blur(6px)}
+.floor{position:absolute;left:50%;top:58%;width:220px;height:220px;margin:-110px 0 0 -110px;transform:perspective(520px) rotateX(58deg);pointer-events:none}
+.floor svg{width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.floor .c{animation:sl 1.4s linear infinite}.floor .c2{animation-delay:-.47s}.floor .c3{animation-delay:-.94s}
+@keyframes sl{0%{transform:translateY(40px);opacity:0}25%{opacity:1}100%{transform:translateY(-60px);opacity:0}}
+.pin{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%);width:86px;height:86px;border-radius:50%;background:var(--yel);color:var(--navy);display:grid;place-items:center;font:900 40px 'Inter Tight';box-shadow:0 0 0 10px rgba(255,207,38,.3),0 10px 30px rgba(0,0,0,.4);animation:pp 1.6s ease-in-out infinite}
+@keyframes pp{50%{box-shadow:0 0 0 22px rgba(255,207,38,0),0 10px 30px rgba(0,0,0,.4)}}
+.nav .card{position:absolute;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom));background:rgba(255,255,255,.97);color:var(--navy);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.nav .dir{display:flex;gap:12px;align-items:center}
+.nav .dir .ic{flex:none;width:48px;height:48px;border-radius:14px;background:var(--blue);color:#fff;display:grid;place-items:center}
+.nav .dir .ic.fim{background:var(--yel);color:var(--navy)}
+.nav .dir small{display:block;font:700 12px Inter;color:#5C6270;text-transform:uppercase;letter-spacing:.08em}
+.nav .dir strong{display:block;font:800 19px/1.2 'Inter Tight',Inter,sans-serif;letter-spacing:-.01em}
+.nav .btns{display:flex;gap:8px}
+.nav .btns button{height:52px;border-radius:14px;font:800 15.5px Inter;cursor:pointer}
+.nav .prev{flex:none;width:52px;border:1px solid #E2E2DD;background:#fff;color:var(--navy)}
+.nav .next{flex:1;border:0;background:var(--blue);color:#fff}
+.nav .next.fim{background:var(--yel);color:var(--navy)}
+#gm{position:absolute;inset:0;z-index:5;background:#E8ECEF;display:flex;flex-direction:column;color:var(--navy)}
+.gmtop{position:relative;z-index:3;margin:10px 10px 0;background:#0B6B4F;color:#fff;border-radius:18px;padding:14px 14px 12px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.gmtop .ic{flex:none;width:46px;height:46px;display:grid;place-items:center}
+.gmtop strong{display:block;font:800 20px/1.2 'Inter Tight',Inter,sans-serif;letter-spacing:-.01em}
+.gmtop small{display:block;margin-top:4px;font:600 13px Inter;opacity:.85}
+.gmtop .dist{display:block;font:800 15px Inter;margin-bottom:2px;opacity:.95}
+.gmmap{position:absolute;inset:0;overflow:hidden;background:#fff}
+.gmin{position:absolute;left:0;top:0;transition:transform .9s cubic-bezier(.3,.7,.2,1)}
+.gmin img{position:absolute;inset:0;width:100%;height:100%}
+.gmin svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.gmdot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#1A73E8;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2),0 2px 6px rgba(0,0,0,.35);transition:left .9s cubic-bezier(.3,.7,.2,1),top .9s cubic-bezier(.3,.7,.2,1);z-index:2}
+.gmcone{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:conic-gradient(from -30deg,rgba(26,115,232,.38) 0 60deg,transparent 60deg);transition:transform .6s;pointer-events:none;z-index:-1}
+.gmdest{position:absolute;width:30px;height:40px;margin:-38px 0 0 -15px;z-index:2}
+.gmlbl{position:absolute;transform:translate(-50%,-62px);background:#fff;color:var(--navy);font:800 11px Inter;padding:3px 8px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.25);white-space:nowrap;z-index:2}
+.pip{position:absolute;right:12px;bottom:186px;z-index:3;width:104px;height:150px;border-radius:16px;overflow:hidden;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.35);padding:0;cursor:pointer;background:#000}
+.pip img{width:100%;height:100%;object-fit:cover;display:block}
+.pip span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font:700 11px Inter;padding:4px 0}
+.gmsheet{position:absolute;left:0;right:0;bottom:0;z-index:3;background:#fff;border-radius:22px 22px 0 0;padding:14px 14px max(14px,env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:12px}
+.gmeta{display:flex;align-items:center;gap:12px}
+.gmeta b{font:800 22px 'Inter Tight',Inter;color:#0B6B4F}
+.gmeta span{font:600 14px Inter;color:#5C6270}
+.gmeta .x{margin-left:auto;width:auto;height:40px;padding:0 16px;border-radius:999px;border:0;background:#E03131;color:#fff;font:800 14px Inter;cursor:pointer}
+.maptoggle{height:40px;padding:0 14px;border-radius:999px;border:0;background:#fff;color:var(--navy);font:800 13px Inter;cursor:pointer}
+.floor.sv{border:0;background:none;padding:0;cursor:pointer;pointer-events:auto;top:60%;width:200px;height:200px;margin:-100px 0 0 -100px;transform:perspective(480px) rotateX(55deg);transition:transform .2s}
+.floor.sv:hover,.floor.sv:focus-visible{transform:perspective(480px) rotateX(55deg) scale(1.12);outline:none}
+.floor.sv svg{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.svback{position:absolute;left:50%;top:76%;width:90px;height:54px;margin-left:-45px;border:0;background:none;padding:0;cursor:pointer;transform:perspective(400px) rotateX(55deg);opacity:.85}
+.svback svg{width:100%;height:100%}
+.hint{position:absolute;left:50%;top:calc(60% + 70px);transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font:700 12.5px Inter;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.nav .ph{transition:transform .45s ease-in,opacity .45s ease-in,filter .45s}
+.nav .ph.go{transform:scale(1.35);opacity:0;filter:blur(4px)}
+.nav .ph.in{transform:scale(1.08);opacity:0;transition:none}
+.mini{position:absolute;left:12px;bottom:150px;width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.45);padding:0;cursor:pointer;background:#fff}
+.miniin{position:absolute;left:0;top:0;width:900px;height:573px;transition:transform .6s}
+.miniin img{width:100%;height:100%;display:block}
+.miniin i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#1A73E8;border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.card.sv{padding:12px 14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* guia: mesma identidade do totem */
+body{background:#F4F4F1;color:#0E1A2B}
+.g{max-width:560px;margin:0 auto;padding:16px 16px 28px;display:flex;flex-direction:column;gap:12px;min-height:100svh;box-sizing:border-box}
+.ghd{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.gbrand{display:flex;align-items:center;gap:10px;min-width:0}
+.gbrand img{height:52px;width:auto;background:#fff;border-radius:12px;padding:3px 5px;flex:none}
+.gbrand b{display:block;font:900 20px/1.05 'Inter Tight',Inter,sans-serif;letter-spacing:-.03em}
+.gbrand small{display:block;font-size:12px;color:#5C6270;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gmenu{height:42px;padding:0 14px 0 12px;border-radius:999px;border:1px solid #E2E2DD;background:#fff;display:flex;align-items:center;gap:6px;cursor:pointer;flex:none;font:inherit;font-size:13.5px;font-weight:600;color:#0E1A2B}
+.gaqui{display:flex;align-items:center;gap:8px;align-self:flex-start;background:#0E1A2B;color:#fff;border-radius:999px;padding:7px 14px 7px 10px;font-size:13px}
+.gaqui span{width:10px;height:10px;border-radius:50%;background:#FFCF26;box-shadow:0 0 0 0 rgba(255,207,38,.7);animation:gpu 1.8s ease-out infinite}
+@keyframes gpu{100%{box-shadow:0 0 0 10px rgba(255,207,38,0)}}
+.gv{display:flex;flex-direction:column;gap:14px;animation:gin .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes gin{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@keyframes gbob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.gcol{position:relative;height:150px;flex:none;margin-bottom:4px}
+.gph{position:absolute;border-radius:14px;overflow:hidden;box-shadow:0 10px 24px rgba(14,26,43,.10)}
+.gph img{width:100%;height:100%;object-fit:cover;display:block}
+.gflo{position:absolute;z-index:2;left:6%;bottom:2px;rotate:-7deg;background:#1D5FD1;color:#fff;border-radius:999px;padding:6px 14px;font:800 15px 'Inter Tight',Inter,sans-serif;animation:gbob 3.2s ease-in-out infinite}
+.gb1{position:absolute;z-index:2;right:7%;bottom:14px;width:32px;height:32px;border-radius:50%;background:#FFCF26;animation:gbob 3.8s ease-in-out infinite .6s}
+.gb2{position:absolute;z-index:2;left:63%;top:-6px;width:16px;height:16px;border-radius:50%;background:#0E1A2B}
+.gtit{display:flex;flex-direction:column;gap:8px;padding:6px 0 4px}
+.geye{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#5C6270;font-weight:600}
+.gh1{margin:0;font:900 40px/.98 'Inter Tight','Arial Black',Inter,sans-serif;letter-spacing:-.035em}
+.gh2{margin:0;font:900 34px/1 'Inter Tight','Arial Black',Inter,sans-serif;letter-spacing:-.035em}
+.gsub{margin:0;font-size:16px;color:#3A4150}
+.gopts{display:flex;flex-direction:column;gap:8px}
+.gopt{display:flex;align-items:center;gap:16px;min-height:74px;padding:0 14px;border-radius:20px;border:1px solid #E2E2DD;background:#fff;font:inherit;color:#0E1A2B;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(14,26,43,.04),0 6px 18px rgba(14,26,43,.05);transition:transform .2s,border-color .2s;animation:gin .5s cubic-bezier(.2,.7,.2,1) both}
+.gopt:nth-child(2){animation-delay:.05s}.gopt:nth-child(3){animation-delay:.1s}
+.gopt:hover{border-color:#1D5FD1}.gopt:active{transform:scale(.985)}
+.gopt .bd{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:900 16px 'Inter Tight',Inter,sans-serif;letter-spacing:-.02em}
+.gopt .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.gopt .tx b{font:800 21px 'Inter Tight',Inter,sans-serif;letter-spacing:-.02em}
+.gopt .tx small{font-size:13.5px;color:#5C6270}
+.ggo{width:36px;height:36px;border-radius:50%;background:#EEF0F3;color:#0E1A2B;display:grid;place-items:center;flex:none}
+.gback{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid #E2E2DD;background:#fff;font:inherit;font-size:14px;font-weight:600;color:#0E1A2B;cursor:pointer}
+.gsearch{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #E2E2DD;border-radius:999px;padding:6px 6px 6px 18px;box-shadow:0 6px 20px rgba(14,26,43,.07)}
+.gsearch:focus-within{border-color:#1D5FD1;box-shadow:0 0 0 4px rgba(29,95,209,.15)}
+.gsearch input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:16px;color:#0E1A2B}
+.gsbtn{flex:none;height:44px;padding:0 18px;border-radius:999px;background:#1D5FD1;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+.gchips{display:flex;flex-wrap:wrap;gap:6px}
+.gchips button{height:38px;padding:0 14px;border-radius:999px;border:1px solid #E2E2DD;background:#fff;color:#0E1A2B;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.gchips button[aria-pressed=true]{background:#0E1A2B;border-color:#0E1A2B;color:#fff}
+.gevt{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:16px 16px 16px 18px;border-radius:20px;background:#0E1A2B;color:#fff}
+.ge1{position:absolute;right:-38px;top:-46px;width:150px;height:150px;border-radius:50%;background:#FFCF26;opacity:.16}
+.ge2{position:absolute;right:70px;bottom:-30px;width:60px;height:60px;border-radius:50%;border:2px solid rgba(255,207,38,.35)}
+.gevtx{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0}
+.gagora{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:#FFCF26;color:#0E1A2B;text-transform:uppercase;letter-spacing:.08em;animation:gbl 1.6s ease-in-out infinite}
+.gagora i{width:7px;height:7px;border-radius:50%;background:#0E1A2B}
+@keyframes gbl{50%{opacity:.55}}
+.gevtx strong{font:900 19px/1.1 'Inter Tight',Inter,sans-serif;letter-spacing:-.02em}
+.gevtx small{font-size:12.5px;color:#C9D0DB}
+.glista{display:flex;flex-direction:column;gap:10px}
+.gcard{background:#fff;border:1px solid #E2E2DD;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(14,26,43,.04),0 6px 18px rgba(14,26,43,.05);animation:gin .5s cubic-bezier(.2,.7,.2,1) both}
+.gcard .ft{margin:-4px -6px 2px;height:150px;border-radius:12px;overflow:hidden;background:#2B2620}
+.gcard .ft img{width:100%;height:100%;object-fit:cover;display:block}
+.gcard .hd{display:flex;align-items:center;gap:12px}
+.gcode{flex:none;font:900 16px 'Inter Tight',Inter,sans-serif;letter-spacing:-.02em;background:#FFCF26;color:#0E1A2B;border-radius:12px;padding:8px 10px;min-width:3.8rem;text-align:center}
+.gcard .nm{font:800 19px 'Inter Tight',Inter,sans-serif;letter-spacing:-.02em}
+.gpv{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#E3ECFF;color:#123A80}
+.gcard .wh{font-size:13px;color:#5C6270}
+.gass{display:flex;flex-wrap:wrap;gap:6px}
+.gass span{font-size:12.5px;padding:4px 10px;border-radius:999px;background:#F4F4F1;border:1px solid #E2E2DD}
+.gcard .ct{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #EEF0F3;padding-top:10px}
+.gcard .ct small{font-size:12.5px;color:#5C6270}
+.gcc{height:42px;padding:0 16px;border-radius:999px;border:0;background:#1D5FD1;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px}
+.gdark{position:relative;overflow:hidden;background:#0E1A2B;color:#fff;border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.gd1{position:absolute;right:-30px;bottom:-40px;width:140px;height:140px;border-radius:50%;background:#FFCF26;animation:gbob 3.8s ease-in-out infinite}
+.gd2{position:absolute;right:96px;top:18px;width:14px;height:14px;border-radius:50%;background:#1D5FD1}
+.gdeye{position:relative;margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#B9C2D0;font-weight:600}
+.gdark h1{position:relative;margin:0;font:900 34px/1 'Inter Tight','Arial Black',Inter,sans-serif;letter-spacing:-.035em;max-width:80%}
+.gdfrom{position:relative;margin:0;display:flex;align-items:center;gap:8px;font-size:14px;color:#DDE2EA}
+.gdfrom span{width:10px;height:10px;border-radius:50%;background:#FFCF26;flex:none}.gdfrom b{font-weight:500}
+.gdpills{position:relative;display:flex;gap:8px;flex-wrap:wrap;max-width:76%}
+.gdpills span{background:#1D5FD1;border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px}.gdpills .alt{background:#23314D}
+.gbox{background:#fff;border:1px solid #E2E2DD;border-radius:20px;padding:10px}
+.gprev{position:relative;display:block;width:100%;aspect-ratio:4/5;max-height:460px;border:0;border-radius:14px;overflow:hidden;padding:0;cursor:pointer;background:#0E1A2B;color:#fff;font:inherit}
+.gprev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.gpg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 35%,rgba(8,14,24,.85) 100%)}
+.gptag{position:absolute;left:12px;top:12px;background:#1D5FD1;border-radius:999px;padding:4px 12px;font-weight:700;font-size:12px}
+.gpseta{position:absolute;left:50%;top:52%;width:120px;height:120px;margin:-60px 0 0 -60px;transform:perspective(420px) rotateX(55deg);pointer-events:none}
+.gpseta svg{animation:gbob 1.6s ease-in-out infinite}
+.gpbtn{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:16px;background:#FFCF26;color:#0E1A2B;font:800 18px 'Inter Tight',Inter,sans-serif}
+.gnofoto{margin:4px 6px;font-size:14px;color:#3A4150}
+.gpassos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.gpassos li{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #E2E2DD;border-radius:18px;padding:12px 14px;font-size:14.5px;font-weight:600;line-height:1.35}
+.gpassos li b{flex:none;width:34px;height:34px;border-radius:50%;background:#EEF0F3;display:grid;place-items:center;font:900 14px 'Inter Tight',Inter,sans-serif}
+.gpassos li:last-child b{background:#1D5FD1;color:#fff}
+.ginfo{background:#fff;border:1px solid #E2E2DD;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.ginfo dl{margin:0;display:flex;flex-direction:column}
+.ginfo dl div{display:flex;gap:10px;padding:10px 0;border-top:1px solid #EEF0F3}.ginfo dl div:first-child{border-top:0;padding-top:0}
+.ginfo dt{width:96px;flex:none;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#5C6270;font-weight:600;padding-top:3px}
+.ginfo dd{margin:0;font-size:14.5px;line-height:1.45;white-space:pre-line}
+.gaviso{margin:0;display:flex;gap:10px;align-items:flex-start;border-top:1px solid #E2E2DD;padding-top:12px;font-size:13px;color:#5C6270}.gaviso b{color:#0E1A2B;white-space:nowrap;flex:none;position:static;width:auto;height:auto;background:none;display:inline}.gaviso span{flex:1}
+.gfoot{margin-top:auto;padding-top:10px;text-align:right;font-size:11.5px;color:#5C6270}.gfoot b{color:#0E1A2B}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="g">
+  <header class="ghd">
+    <div class="gbrand"><img src="logo-ceuma.png" alt="Ceuma Universidade"><div><b>Guia do Campus</b><small id="gSub">Ceuma Renascença · caminhos a partir da entrada principal</small></div></div>
+    <button class="gmenu" id="gReset" type="button" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E1A2B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Recomeçar</button>
+  </header>
+  <div class="gaqui" id="gAqui" hidden><span></span><b id="gAquiTxt"></b></div>
+
+  <section id="vTipo" class="gv">
+    <button class="gback" id="gVoltarTipo" type="button" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E1A2B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Voltar</button>
+    <div class="gcol" id="gCol">
+      <div class="gph" style="left:0;top:22px;width:34%;height:72%;rotate:-3deg;background:#2B2620"><img src="col-cix.jpg" alt="Fachada de vidro do CIX, Ceuma Innovation Experience" style="object-position:30% 50%"></div>
+      <div class="gph" style="left:31%;top:0;width:40%;height:92%;z-index:1;background:#2A1F3D"><img src="col-oxy.jpg" alt="Entrada do Oxygeni Hub, com o letreiro roxo e o balcão de recepção" style="object-position:50% 45%"></div>
+      <div class="gph" style="right:0;top:34px;width:31%;height:66%;rotate:4deg;background:#3A2A22"><img src="col-bib.jpg" alt="Biblioteca da Ceuma com público assistindo a uma palestra" style="object-position:50% 30%"></div>
+      <span class="gflo">Bem-vindo!</span><span class="gb1"></span><span class="gb2"></span>
+    </div>
+    <div class="gtit"><p class="geye" id="gEye" hidden></p><h1 class="gh1" id="gTit">Olá! Quem é você?</h1><p class="gsub" id="gSubTipo">Toque na opção que melhor te descreve para começar.</p></div>
+    <div class="gopts" id="gOpts"></div>
+  </section>
+
+  <section id="vInicio" class="gv" hidden>
+    <h1 class="gh2">Para onde você quer ir?</h1>
+    <label class="gsearch"><input id="gQ" aria-label="Buscar setor ou assunto" placeholder="Setor ou assunto, ex.: diploma" autocomplete="off"><span class="gsbtn"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar</span></label>
+    <div class="gchips" id="gChips"></div>
+    <div class="gevt">
+      <span class="ge1"></span><span class="ge2"></span>
+      <span class="gevtx"><span class="gagora"><i></i>Agora</span><strong>Campanha de doação de sangue</strong><small>Pátio principal, tenda ao lado das telas de TV · 2 a 6 de dezembro, das 08h até as 17h</small></span>
+    </div>
+    <div class="glista" id="gLista"></div>
+  </section>
+
+  <section id="vSetor" class="gv" hidden>
+    <button class="gback" id="gVoltar" type="button"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E1A2B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Voltar</button>
+    <section class="gdark">
+      <span class="gd1"></span><span class="gd2"></span>
+      <p class="gdeye">Como chegar</p>
+      <h1 id="sNome"></h1>
+      <p class="gdfrom"><span></span><b id="sFrom"></b></p>
+      <div class="gdpills"><span id="sWhere"></span><span class="alt" id="sMin"></span></div>
+    </section>
+    <div class="gbox">
+      <button type="button" class="gprev" id="btnNav"><img id="sCapa" alt=""><span class="gpg"></span><span class="gptag" id="sQtd"></span>
+        <span class="gpseta"><svg viewBox="0 0 200 200" width="100%" height="100%" aria-hidden="true"><path d="M50 128 100 70l50 58" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 128 100 70l50 58" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="gpbtn"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg>Iniciar rota passo a passo</span></button>
+      <p class="gnofoto" id="sNoFoto" hidden></p>
+      <video id="rVideo" hidden muted playsinline></video>
+    </div>
+    <ol class="gpassos" id="sPassos"></ol>
+    <article class="ginfo"><dl id="sInfo"></dl><p class="gaviso" id="sAviso" hidden><b>Atenção.</b><span></span></p></article>
+  </section>
+
+  <footer class="gfoot"><b>Sem cadastro.</b> Usamos essa escolha só para contar, de forma anônima, quem usa o guia.</footer>
+</main>
+
+<div class="nav" id="nav" hidden role="dialog" aria-label="Navegação passo a passo">
+  <div id="gm">
+    <div class="gmmap" id="gmMap"><div class="gmin" id="gmIn"><img src="planta.jpg" alt="Planta do campus com a rota"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline id="gmTodo" fill="none" stroke="#1A73E8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><polyline id="gmTodo2" fill="none" stroke="#7FB2F5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><polyline id="gmDone" fill="none" stroke="#9AA3AE" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><div class="gmdot" id="gmDot"><div class="gmcone" id="gmCone"></div></div><svg class="gmdest" id="gmDest" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 39S2 24 2 14a13 13 0 0 1 26 0c0 10-13 25-13 25z" fill="#E03131" stroke="#fff" stroke-width="2"/><circle cx="15" cy="14" r="5" fill="#fff"/></svg><div class="gmlbl" id="gmLbl"></div></div></div>
+    <div class="gmtop"><span class="ic" id="gmIc"></span><div><span class="dist" id="gmDist"></span><strong id="gmTxt"></strong><small id="gmNext"></small></div></div>
+    <button class="pip" id="gmPip" type="button" aria-label="Ver a foto deste ponto"><img id="gmPipImg" alt=""><span>Ver foto</span></button>
+    <div class="gmsheet">
+      <div class="gmeta"><b id="gmTime"></b><span id="gmMeta"></span><button class="x" id="gmX" type="button">Sair</button></div>
+      <div class="btns" style="display:flex;gap:8px"><button class="prev" id="gmPrev" type="button" aria-label="Passo anterior" style="flex:none;width:52px;height:52px;border-radius:14px;border:1px solid #E2E2DD;background:#fff;color:var(--navy);font:800 18px Inter;cursor:pointer">←</button><button class="next" id="gmNextBtn" type="button" style="flex:1;height:52px;border-radius:14px;border:0;background:#1A73E8;color:#fff;font:800 15.5px Inter;cursor:pointer"></button></div>
+    </div>
+  </div>
+  <img class="ph" id="nImg" alt="">
+  <div class="shade"></div>
+  <div class="bar" id="nBar"></div>
+  <div class="hd"><div><b id="nTit"></b><small id="nSub"></small></div><span style="display:flex;gap:8px"><button class="maptoggle" id="nMapa" type="button">Ver mapa</button><button class="x" id="nX" type="button" aria-label="Sair da navegação">✕</button></span></div>
+  <button class="floor sv" id="nFloor" type="button" aria-label="Andar para frente"><svg viewBox="0 0 200 200" aria-hidden="true"><g id="nRot" style="transform-origin:100px 100px"><path d="M50 128 100 70l50 58" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 128 100 70l50 58" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></g></svg></button>
+  <button class="svback" id="nBack" type="button" aria-label="Voltar um passo"><svg viewBox="0 0 200 120" aria-hidden="true"><path d="M60 40 100 80l40-40" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 40 100 80l40-40" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="hint" id="nHint">Toque na seta para andar</div>
+  <button class="mini" id="nMini" type="button" aria-label="Abrir mapa"><div class="miniin" id="nMiniIn"><img src="planta.jpg" alt=""><i id="nMiniDot"></i></div></button>
+  <div class="pin" id="nPin" hidden>✓</div>
+  <div class="card sv">
+    <div class="dir"><span class="ic" id="nIc"></span><div><small id="nPasso"></small><strong id="nTxt"></strong></div></div>
+    <div class="btns" id="nBtns" hidden><button class="prev" id="nPrev" type="button" aria-label="Passo anterior">←</button><button class="next" id="nNext" type="button"></button></div>
+  </div>
+</div>
+<script>
+{
+const PONTOS = [
+  { id: 'entrada1', nome: 'Entrada 1', desc: 'Entrada de pessoas pela frente do Ceuma', cor: '#FFCF26', x: 56.8, y: 10.2, patio: true },
+  { id: 'entrada2', nome: 'Entrada 2', desc: 'Entrada de pessoas pela parte traseira do Ceuma', cor: '#1E7B3A', x: 54.6, y: 35.6, patio: true },
+  { id: 'entrada3', nome: 'Entrada 3', desc: 'Entrada lateral, de frente para a pós-graduação', cor: '#5B1A9E', x: 18.6, y: 40 },
+  { id: 'entrada4', nome: 'Entrada 4', desc: 'Entrada de carros pela frente do Ceuma', cor: '#F07B1D', x: 82.2, y: 10.2 },
+  { id: 'entrada5', nome: 'Entrada 5', desc: 'Estacionamento de carros pela traseira do Ceuma', cor: '#D6336C', x: 80, y: 84 },
+  { id: 'patio', nome: 'Pátio principal', desc: 'Estátua do Pensador', cor: '#E03131', x: 54.6, y: 26.6, patio: true },
+  { id: 'refeitorios', nome: 'Refeitórios', desc: 'Restaurantes e comércio', cor: '#5CC8F0', x: 58.6, y: 30.4, patio: true },
+  { id: 'cix-ponto', nome: 'CIX', desc: 'Auditório', cor: '#C9A0F5', x: 45.9, y: 25.1 }
+];
+const PREDIO = ['Ao passar pela entrada principal, você já está no térreo do Ceuma 1.', 'Siga pelo corredor e pelas placas até o Ceuma 2.', 'Siga pelo corredor e pelas placas até o Ceuma 3.', 'Siga pelo corredor e pelas placas até o Ceuma 4.', 'Siga pelo corredor e pelas placas até o Ceuma 5.'];
+const SET = [
+  { id: 'cat', nome: 'Central de Atendimento', onde: 'Ceuma 4 · Térreo', p: 3, andar: 'Térreo',
+    nav: [['cix-01.jpg', 0, 'Passe pela catraca da Entrada 1'], ['cix-02.jpg', 0, 'Siga reto pelo corredor coberto, em cima da faixa no chão'], ['cix-03.jpg', 0, 'Continue reto, passando pelos bancos, até o saguão'], ['cix-04.jpg', 0, 'Entre no saguão principal seguindo a faixa'], ['cix-05.jpg', 30, 'Siga a faixa em direção ao painel "Sejam bem-vindos"'], ['cix-06.jpg', 0, 'Continue reto, passando pela estátua do Pensador'], ['cix-07.jpg', 0, 'Passe por baixo da frase de Pitágoras, seguindo a faixa'], ['cix-08.jpg', 0, 'Siga reto pelo saguão, passando pelos balcões'], ['cix-09.jpg', 0, 'Vá em frente até o corredor ao lado dos elevadores'], ['cix-10.jpg', 0, 'Entre no corredor com a parede azul à direita'], ['cix-11.jpg', 0, 'Passe em frente ao CIX e continue pelo corredor'], ['cat-01.jpg', 0, 'Siga reto pelo corredor, seguindo a faixa no chão'], ['oxy-01.jpg', 0, 'Continue até o fim do corredor'], ['cat-02.jpg', 0, 'Siga em direção à parede de madeira com o logo da Ceuma'], ['cat-03.jpg', 40, 'A Central de Atendimento fica à direita do logo'], ['cat-04.jpg', 'fim', 'Você chegou à Central de Atendimento! A entrada é a porta de vidro']],
+    rota: [[56.8, 10.6], [56.7, 13], [56.5, 15.5], [56.2, 18.5], [55.8, 21.5], [55.3, 24.2], [53.5, 24.8], [51.5, 25], [49.5, 25.1], [47.8, 25.1], [45.9, 25.1], [44.5, 25.1], [43, 25.2], [41.5, 25.4], [40.5, 25.6], [39.8, 26]],
+    passos: ['Passe pela catraca da Entrada 1.', 'Siga reto pelo corredor coberto, em cima da faixa no chão.', 'Continue reto, passando pelos bancos, até o saguão.', 'Entre no saguão principal seguindo a faixa.', 'Siga a faixa em direção ao painel "Sejam bem-vindos".', 'Continue reto, passando pela estátua do Pensador.', 'Passe por baixo da frase de Pitágoras, seguindo a faixa.', 'Siga reto pelo saguão, passando pelos balcões.', 'Vá em frente até o corredor ao lado dos elevadores.', 'Entre no corredor com a parede azul à direita.', 'Passe em frente ao CIX e continue pelo corredor.', 'Siga reto pelo corredor, seguindo a faixa no chão.', 'Continue até o fim do corredor.', 'Siga em direção à parede de madeira com o logo da Ceuma.', 'A Central de Atendimento fica à direita do logo.', 'A entrada da Central de Atendimento é a porta de vidro ao lado da placa dourada.'],
+    horario: 'Seg a sex 08h–20h · Sáb 08h–11h', quem: 'Pedro', contato: 'central.renascenca@ceuma.br', assuntos: 'Financeiro, notas e faltas, trancamento, protocolos, Fies e Prouni', foto: 'central-atendimento.jpg', ref: 'Térreo do Ceuma 4: no fim do corredor do CIX, à direita do painel de madeira com o logo da Ceuma.', mapa: [39.8, 26] },
+  { id: 'mat', nome: 'Central de Matrícula', onde: 'Ceuma 2 · Térreo', p: 1, andar: 'Térreo',
+    nav: [['cix-01.jpg', 0, 'Passe pela catraca da Entrada 1'], ['cix-02.jpg', 0, 'Siga reto pelo corredor coberto, em cima da faixa no chão'], ['cix-03.jpg', 0, 'Continue reto, passando pelos bancos, até o saguão'], ['cix-04.jpg', 0, 'Entre no saguão principal seguindo a faixa'], ['cix-05.jpg', 30, 'Siga a faixa em direção ao painel "Sejam bem-vindos"'], ['cix-06.jpg', 0, 'Continue reto, passando pela estátua do Pensador'], ['cix-07.jpg', 0, 'Passe por baixo da frase de Pitágoras, seguindo a faixa'], ['cix-08.jpg', 0, 'Siga reto pelo saguão, passando pelos balcões'], ['cix-09.jpg', 0, 'Vá em frente até o corredor ao lado dos elevadores'], ['cix-10.jpg', 0, 'Entre no corredor com a parede azul à direita'], ['cix-11.jpg', 0, 'Passe em frente ao CIX e continue pelo corredor'], ['mat-01.jpg', 0, 'Siga pelo corredor das colunas com a bandeira do Maranhão'], ['mat-02.jpg', 0, 'Continue reto, passando pela estátua e pelas lojas'], ['mat-03.jpg', -30, 'A Central de Matrícula fica à esquerda, ao lado da Praça da Gratidão'], ['mat-04.jpg', 'fim', 'Você chegou à Central de Matrícula! É a porta de vidro com a placa azul']],
+    rota: [[56.8, 10.6], [56.7, 13], [56.5, 15.5], [56.2, 18.5], [55.8, 21.5], [55.3, 24.2], [53.5, 24.8], [51.5, 25], [49.5, 25.1], [47.8, 25.1], [45.9, 25.1], [44.5, 25.2], [43, 25.4], [41.8, 25.7], [41, 26.2]],
+    passos: ['Passe pela catraca da Entrada 1.', 'Siga reto pelo corredor coberto, em cima da faixa no chão.', 'Continue reto, passando pelos bancos, até o saguão.', 'Entre no saguão principal seguindo a faixa.', 'Siga a faixa em direção ao painel "Sejam bem-vindos".', 'Continue reto, passando pela estátua do Pensador.', 'Passe por baixo da frase de Pitágoras, seguindo a faixa.', 'Siga reto pelo saguão, passando pelos balcões.', 'Vá em frente até o corredor ao lado dos elevadores.', 'Entre no corredor com a parede azul à direita.', 'Passe em frente ao CIX e continue pelo corredor.', 'Siga pelo corredor das colunas com a bandeira do Maranhão.', 'Continue reto, passando pela estátua e pelas lojas.', 'A Central de Matrícula fica à esquerda, ao lado da Praça da Gratidão.', 'A Central de Matrícula é a porta de vidro com a placa azul, ao lado da Praça da Gratidão.'],
+    horario: 'Seg a sex 08h30–19h', quem: 'Maycon', contato: '(98) 99178-1928 · matricula.vestibular@ceuma.br', assuntos: 'Valores de matrícula, inscrições, como ingressar', foto: 'central-matricula.jpg', ref: 'Térreo do Ceuma 2: ao lado da Praça da Gratidão: placa azul "Central de Matrícula".', mapa: [41, 26.2] },
+  { id: 'coord', nome: 'Coordenações de Cursos', onde: 'Ceuma 5 · 2º andar', p: 4, andar: '2º andar',
+    nav: [['cix-01.jpg', 0, 'Passe pela catraca da Entrada 1'], ['cix-02.jpg', 0, 'Siga reto pelo corredor coberto, em cima da faixa no chão'], ['cix-04.jpg', 0, 'Entre no saguão principal seguindo a faixa'], ['cix-05.jpg', 30, 'Siga a faixa em direção ao painel "Sejam bem-vindos"'], ['cix-06.jpg', 0, 'Continue reto, passando pela estátua do Pensador'], ['cix-07.jpg', 0, 'Passe por baixo da frase de Pitágoras, seguindo a faixa'], ['cix-08.jpg', 0, 'Siga reto pelo saguão, passando pelos balcões'], ['cix-09.jpg', 0, 'Vá em frente até o corredor ao lado dos elevadores'], ['cix-10.jpg', 0, 'Entre no corredor com a parede azul à direita'], ['nadd-01.jpg', 0, 'Suba a rampa, ao lado da obra da extensão do Oxygeni Hub'], ['nadd-02.jpg', 0, 'Continue subindo a rampa'], ['nadd-03.jpg', -40, 'Na curva, siga a rampa virando à esquerda'], ['nadd-04.jpg', 0, 'Continue subindo, entre as colunas azul e amarela'], ['nadd-05.jpg', 40, 'No patamar da rampa, siga a rampa virando à direita'], ['nadd-06.jpg', 0, 'Continue subindo, passando pelos quadros na parede'], ['nadd-07.jpg', 0, 'Siga em direção ao painel azul "Unimos tecnologia, prática e educação"'], ['nadd-08.jpg', 40, 'Chegando ao 2º andar, entre à direita da rampa e siga pelo corredor'], ['nadd-09.jpg', 0, 'Siga a faixa no chão pelo corredor com quadros'], ['nadd-10.jpg', 0, 'Continue pelo corredor de azulejos, passando pelo quadro de Einstein'], ['nadd-11.jpg', 0, 'Passe pela porta do NADD e continue em frente'], ['reit-01.jpg', 0, 'Siga a faixa no chão, passando pelas cadeiras azuis'], ['reit-02.jpg', 40, 'No fim do corredor, acompanhe a faixa virando à direita'], ['reit-03.jpg', 0, 'Passe pela Reitoria, à esquerda, e continue pelo corredor'], ['coord-01.jpg', 40, 'No fim do corredor, perto do painel de Medicina, vire à direita'], ['coord-02.jpg', 'fim', 'Você chegou às Coordenações de Cursos! É a porta de vidro com a placa azul']],
+    rota: [[56.8, 10.6], [56.7, 13], [56.2, 18.5], [55.8, 21.5], [55.3, 24.2], [53.5, 24.8], [51.5, 25], [49.5, 25.1], [47.8, 25.1], [46.5, 24.6], [45.5, 24], [45, 23.2], [45.6, 22.5], [46.4, 22], [47.2, 21.6], [48, 21.2], [48.6, 20.6], [49.4, 20.2], [50.4, 19.9], [51.2, 19.6], [52, 19.4], [52.8, 19.1], [53.4, 18.7], [54.2, 18.3], [55, 18.6]],
+    passos: ['Passe pela catraca da Entrada 1.', 'Siga reto pelo corredor coberto, em cima da faixa no chão.', 'Entre no saguão principal seguindo a faixa.', 'Siga a faixa em direção ao painel "Sejam bem-vindos".', 'Continue reto, passando pela estátua do Pensador.', 'Passe por baixo da frase de Pitágoras, seguindo a faixa.', 'Siga reto pelo saguão, passando pelos balcões.', 'Vá em frente até o corredor ao lado dos elevadores.', 'Entre no corredor com a parede azul à direita.', 'Suba a rampa, ao lado da obra da extensão do Oxygeni Hub.', 'Continue subindo a rampa.', 'Na curva, siga a rampa virando à esquerda.', 'Continue subindo, entre as colunas azul e amarela.', 'No patamar da rampa, siga a rampa virando à direita.', 'Continue subindo, passando pelos quadros na parede.', 'Siga em direção ao painel azul "Unimos tecnologia, prática e educação".', 'Chegando ao 2º andar, entre à direita da rampa e siga pelo corredor.', 'Siga a faixa no chão pelo corredor com quadros.', 'Continue pelo corredor de azulejos, passando pelo quadro de Einstein.', 'Passe pela porta do NADD e continue em frente.', 'Siga a faixa no chão, passando pelas cadeiras azuis.', 'No fim do corredor, acompanhe a faixa virando à direita.', 'Passe pela Reitoria, à esquerda, e continue pelo corredor.', 'No fim do corredor, perto do painel de Medicina, vire à direita.', 'As Coordenações de Cursos são a porta de vidro com a placa azul, no 2º andar, depois da Reitoria.'],
+    horario: 'Seg a sex 08h–20h', quem: 'Rubia', contato: 'amparo.carvalho@ceuma.br · kassia.caroline@ceuma.br', assuntos: 'Notas e faltas, estágio, portal do aluno, AVA', foto: 'coordenacao-frente.jpg', ref: '2º andar do Ceuma 5: passando a Reitoria, no fim do corredor vire à direita.', mapa: [55, 18.6] },
+  { id: 'nadd', nome: 'NADD', onde: 'Ceuma 5 · 2º andar', p: 4, andar: '2º andar',
+    nav: [['cix-01.jpg', 0, 'Passe pela catraca da Entrada 1'], ['cix-02.jpg', 0, 'Siga reto pelo corredor coberto, em cima da faixa no chão'], ['cix-04.jpg', 0, 'Entre no saguão principal seguindo a faixa'], ['cix-05.jpg', 30, 'Siga a faixa em direção ao painel "Sejam bem-vindos"'], ['cix-06.jpg', 0, 'Continue reto, passando pela estátua do Pensador'], ['cix-07.jpg', 0, 'Passe por baixo da frase de Pitágoras, seguindo a faixa'], ['cix-08.jpg', 0, 'Siga reto pelo saguão, passando pelos balcões'], ['cix-09.jpg', 0, 'Vá em frente até o corredor ao lado dos elevadores'], ['cix-10.jpg', 0, 'Entre no corredor com a parede azul à direita'], ['nadd-01.jpg', 0, 'Suba a rampa, ao lado da obra da extensão do Oxygeni Hub'], ['nadd-02.jpg', 0, 'Continue subindo a rampa'], ['nadd-03.jpg', -40, 'Na curva, siga a rampa virando à esquerda'], ['nadd-04.jpg', 0, 'Continue subindo, entre as colunas azul e amarela'], ['nadd-05.jpg', 40, 'No patamar da rampa, siga a rampa virando à direita'], ['nadd-06.jpg', 0, 'Continue subindo, passando pelos quadros na parede'], ['nadd-07.jpg', 0, 'Siga em direção ao painel azul "Unimos tecnologia, prática e educação"'], ['nadd-08.jpg', 40, 'Chegando ao 2º andar, entre à direita da rampa e siga pelo corredor'], ['nadd-09.jpg', 0, 'Siga a faixa no chão pelo corredor com quadros'], ['nadd-10.jpg', 0, 'Continue pelo corredor de azulejos, passando pelo quadro de Einstein'], ['nadd-11.jpg', 'fim', 'Você chegou ao NADD! É a porta de madeira com a placa azul "Núcleo de Apoio ao Docente e Discente"']],
+    rota: [[56.8, 10.6], [56.7, 13], [56.2, 18.5], [55.8, 21.5], [55.3, 24.2], [53.5, 24.8], [51.5, 25], [49.5, 25.1], [47.8, 25.1], [46.5, 24.6], [45.5, 24], [45, 23.2], [45.6, 22.5], [46.4, 22], [47.2, 21.6], [48, 21.2], [48.6, 20.6], [49.4, 20.2], [50.4, 19.9], [51.2, 19.6]],
+    passos: ['Passe pela catraca da Entrada 1.', 'Siga reto pelo corredor coberto, em cima da faixa no chão.', 'Entre no saguão principal seguindo a faixa.', 'Siga a faixa em direção ao painel "Sejam bem-vindos".', 'Continue reto, passando pela estátua do Pensador.', 'Passe por baixo da frase de Pitágoras, seguindo a faixa.', 'Siga reto pelo saguão, passando pelos balcões.', 'Vá em frente até o corredor ao lado dos elevadores.', 'Entre no corredor com a parede azul à direita.', 'Suba a rampa, ao lado da obra da extensão do Oxygeni Hub.', 'Continue subindo a rampa.', 'Na curva, siga a rampa virando à esquerda.', 'Continue subindo, entre as colunas azul e amarela.', 'No patamar da rampa, siga a rampa virando à direita.', 'Continue subindo, passando pelos quadros na parede.', 'Siga em direção ao painel azul "Unimos tecnologia, prática e educação".', 'Chegando ao 2º andar, entre à direita da rampa e siga pelo corredor.', 'Siga a faixa no chão pelo corredor com quadros.', 'Continue pelo corredor de azulejos, passando pelo quadro de Einstein.', 'O NADD é a porta de madeira com a placa azul, no corredor de azulejos do 2º andar.'],
+    horario: 'Seg a sex 08h–18h', quem: 'Brenda', contato: '(98) 99168-4450 · nadd@ceuma.com.br', assuntos: 'Acessibilidade, provas, apoio psicopedagógico', foto: 'nadd-frente.jpg', ref: '2º andar do Ceuma 5: subindo a rampa, entre à direita e siga o corredor de azulejos.', mapa: [51.2, 19.6] },
+  { id: 'reit', nome: 'Reitoria', onde: 'Ceuma 5 · 2º andar', p: 4, andar: '2º andar',
+    nav: [['cix-01.jpg', 0, 'Passe pela catraca da Entrada 1'], ['cix-02.jpg', 0, 'Siga reto pelo corredor coberto, em cima da faixa no chão'], ['cix-04.jpg', 0, 'Entre no saguão principal seguindo a faixa'], ['cix-05.jpg', 30, 'Siga a faixa em direção ao painel "Sejam bem-vindos"'], ['cix-06.jpg', 0, 'Continue reto, passando pela estátua do Pensador'], ['cix-07.jpg', 0, 'Passe por baixo da frase de Pitágoras, seguindo a faixa'], ['cix-08.jpg', 0, 'Siga reto pelo saguão, passando pelos balcões'], ['cix-09.jpg', 0, 'Vá em frente até o corredor ao lado dos elevadores'], ['cix-10.jpg', 0, 'Entre no corredor com a parede azul à direita'], ['nadd-01.jpg', 0, 'Suba a rampa, ao lado da obra da extensão do Oxygeni Hub'], ['nadd-02.jpg', 0, 'Continue subindo a rampa'], ['nadd-03.jpg', -40, 'Na curva, siga a rampa virando à esquerda'], ['nadd-04.jpg', 0, 'Continue subindo, entre as colunas azul e amarela'], ['nadd-05.jpg', 40, 'No patamar da rampa, siga a rampa virando à direita'], ['nadd-06.jpg', 0, 'Continue subindo, passando pelos quadros na parede'], ['nadd-07.jpg', 0, 'Siga em direção ao painel azul "Unimos tecnologia, prática e educação"'], ['nadd-08.jpg', 40, 'Chegando ao 2º andar, entre à direita da rampa e siga pelo corredor'], ['nadd-09.jpg', 0, 'Siga a faixa no chão pelo corredor com quadros'], ['nadd-10.jpg', 0, 'Continue pelo corredor de azulejos, passando pelo quadro de Einstein'], ['nadd-11.jpg', 0, 'Passe pela porta do NADD e continue em frente'], ['reit-01.jpg', 0, 'Siga a faixa no chão, passando pelas cadeiras azuis'], ['reit-02.jpg', 40, 'No fim do corredor, acompanhe a faixa virando à direita'], ['reit-03.jpg', 0, 'A Reitoria fica à esquerda, com o letreiro dourado'], ['reit-04.jpg', 'fim', 'Você chegou à Reitoria! É a porta de vidro com o letreiro dourado']],
+    rota: [[56.8, 10.6], [56.7, 13], [56.2, 18.5], [55.8, 21.5], [55.3, 24.2], [53.5, 24.8], [51.5, 25], [49.5, 25.1], [47.8, 25.1], [46.5, 24.6], [45.5, 24], [45, 23.2], [45.6, 22.5], [46.4, 22], [47.2, 21.6], [48, 21.2], [48.6, 20.6], [49.4, 20.2], [50.4, 19.9], [51.2, 19.6], [52, 19.4], [52.8, 19.1], [53.4, 18.7], [53.8, 18.3]],
+    passos: ['Passe pela catraca da Entrada 1.', 'Siga reto pelo corredor coberto, em cima da faixa no chão.', 'Entre no saguão principal seguindo a faixa.', 'Siga a faixa em direção ao painel "Sejam bem-vindos".', 'Continue reto, passando pela estátua do Pensador.', 'Passe por baixo da frase de Pitágoras, seguindo a faixa.', 'Siga reto pelo saguão, passando pelos balcões.', 'Vá em frente até o corredor ao lado dos elevadores.', 'Entre no corredor com a parede azul à direita.', 'Suba a rampa, ao lado da obra da extensão do Oxygeni Hub.', 'Continue subindo a rampa.', 'Na curva, siga a rampa virando à esquerda.', 'Continue subindo, entre as colunas azul e amarela.', 'No patamar da rampa, siga a rampa virando à direita.', 'Continue subindo, passando pelos quadros na parede.', 'Siga em direção ao painel azul "Unimos tecnologia, prática e educação".', 'Chegando ao 2º andar, entre à direita da rampa e siga pelo corredor.', 'Siga a faixa no chão pelo corredor com quadros.', 'Continue pelo corredor de azulejos, passando pelo quadro de Einstein.', 'Passe pela porta do NADD e continue em frente.', 'Siga a faixa no chão, passando pelas cadeiras azuis.', 'No fim do corredor, acompanhe a faixa virando à direita.', 'A Reitoria fica à esquerda, com o letreiro dourado.', 'A Reitoria é a porta de vidro com o letreiro dourado, no 2º andar, depois do NADD.'],
+    horario: 'Seg a sex 08h–22h', quem: 'Lenilda (secretaria)', contato: 'reitoria@ceuma.br', assuntos: 'Diploma, reclamações, dúvidas gerais, carteira de transporte', foto: 'reitoria-frente.jpg', ref: '2º andar do Ceuma 5: passando o NADD, siga o corredor de azulejos; a Reitoria fica à esquerda.', mapa: [53.8, 18.3] },
+  { id: 'oxy', nome: 'Oxygeni Hub', onde: 'Ceuma 3 · 1º andar', p: 2, andar: '1º andar',
+    nav: [['cix-01.jpg', 0, 'Passe pela catraca da Entrada 1'], ['cix-02.jpg', 0, 'Siga reto pelo corredor coberto, em cima da faixa no chão'], ['cix-03.jpg', 0, 'Continue reto, passando pelos bancos, até o saguão'], ['cix-04.jpg', 0, 'Entre no saguão principal seguindo a faixa'], ['cix-05.jpg', 30, 'Siga a faixa em direção ao painel "Sejam bem-vindos"'], ['cix-06.jpg', 0, 'Continue reto, passando pela estátua do Pensador'], ['cix-07.jpg', 0, 'Passe por baixo da frase de Pitágoras, seguindo a faixa'], ['cix-08.jpg', 0, 'Siga reto pelo saguão, passando pelos balcões'], ['cix-09.jpg', 0, 'Vá em frente até o corredor ao lado dos elevadores'], ['cix-10.jpg', 0, 'Entre no corredor com a parede azul à direita'], ['oxy-01.jpg', 0, 'Siga pelo corredor, passando pelo CIX, até o fim'], ['oxy-02.jpg', 0, 'Suba a escada do Oxygeni Hub'], ['oxy-03.jpg', 0, 'No patamar da parede roxa, continue subindo'], ['oxy-04.jpg', 0, 'Chegando ao topo, siga em frente'], ['oxy-05.jpg', 0, 'Siga reto até a entrada com o arco de balões roxos'], ['oxy-06.jpg', 'fim', 'Você chegou ao Oxygeni Hub! A recepção fica logo após a porta de vidro']],
+    rota: [[56.8, 10.6], [56.7, 13], [56.5, 15.5], [56.2, 18.5], [55.8, 21.5], [55.3, 24.2], [53.5, 24.8], [51.5, 25], [49.5, 25.1], [47.8, 25.1], [44, 25.1], [41.5, 25.2], [40.5, 25.4], [39.5, 25.6], [37.5, 25.8], [35.5, 26]],
+    passos: ['Passe pela catraca da Entrada 1.', 'Siga reto pelo corredor coberto, em cima da faixa no chão.', 'Continue reto, passando pelos bancos, até o saguão.', 'Entre no saguão principal seguindo a faixa.', 'Siga a faixa em direção ao painel "Sejam bem-vindos".', 'Continue reto, passando pela estátua do Pensador.', 'Passe por baixo da frase de Pitágoras, seguindo a faixa.', 'Siga reto pelo saguão, passando pelos balcões.', 'Vá em frente até o corredor ao lado dos elevadores.', 'Entre no corredor com a parede azul à direita.', 'Siga pelo corredor, passando pelo CIX, até o fim.', 'Suba a escada do Oxygeni Hub.', 'No patamar da parede roxa, continue subindo.', 'Chegando ao topo, siga em frente.', 'Siga reto até a entrada com o arco de balões roxos.', 'A entrada do Oxygeni Hub, com a recepção logo após a porta de vidro.'],
+    horario: 'Seg a sex 07h30–21h · Sáb 07h30–12h', quem: 'Gabriel Costa', contato: '(98) 98413-6891', assuntos: 'Crachá da Oxygeni, dúvidas gerais do curso', foto: 'oxygeni-entrada.jpg', ref: '1º andar do Ceuma 3: a recepção fica logo na entrada do Oxygeni Hub.', mapa: [35.5, 26] },
+  { id: 'cix', nome: 'CIX · Ceuma Innovation Experience', onde: 'Ceuma 3 · Térreo', p: 2, andar: 'Térreo', horario: 'A confirmar', quem: 'Equipe do CIX', contato: 'A confirmar', assuntos: 'Inovação, empreendedorismo, projetos e startups', foto: 'cix-11.jpg', mapa: [45.9, 25.1],
+    nav: [['cix-01.jpg', 0, 'Passe pela catraca da Entrada 1'], ['cix-02.jpg', 0, 'Siga reto pelo corredor coberto, em cima da faixa no chão'], ['cix-03.jpg', 0, 'Continue reto, passando pelos bancos, até o saguão'], ['cix-04.jpg', 0, 'Entre no saguão principal seguindo a faixa'], ['cix-05.jpg', 30, 'Siga a faixa em direção ao painel "Sejam bem-vindos"'], ['cix-06.jpg', 0, 'Continue reto, passando pela estátua do Pensador'], ['cix-07.jpg', 0, 'Passe por baixo da frase de Pitágoras, seguindo a faixa'], ['cix-08.jpg', 0, 'Siga reto pelo saguão, passando pelos balcões'], ['cix-09.jpg', 0, 'Vá em frente até o corredor ao lado dos elevadores'], ['cix-10.jpg', 0, 'Entre no corredor com a parede azul à direita e siga até o fim'], ['cix-11.jpg', 'fim', 'Você chegou! O CIX é a fachada de vidro com o losango preto']],
+    rota: [[56.8, 10.6], [56.7, 13], [56.5, 15.5], [56.2, 18.5], [55.8, 21.5], [55.3, 24.2], [53.5, 24.8], [51.5, 25], [49.5, 25.1], [47.8, 25.1], [45.9, 25.1]],
+    passos: ['Siga reto pelo corredor coberto, em cima da faixa no chão.', 'Continue reto, passando pelos bancos, até o saguão.', 'Entre no saguão principal seguindo a faixa.', 'Siga a faixa em direção ao painel "Sejam bem-vindos".', 'Continue reto, passando pela estátua do Pensador.', 'Passe por baixo da frase de Pitágoras, seguindo a faixa.', 'Siga reto pelo saguão, passando pelos balcões.', 'Vá em frente até o corredor ao lado dos elevadores.', 'Entre no corredor com a parede azul à direita e siga até o fim.', 'O CIX fica no fim do corredor: fachada de vidro com o losango preto.'] }
+];
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const GO = '<span class="ggo"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
+const EXTRA = {
+  cat: { cat: 'Atendimento', aviso: 'Atendimento presencial. Se não resolver na hora, deixe seu contato para retorno.', pos: '50% 45%', dias: 'Seg a sáb' },
+  mat: { cat: 'Atendimento', aviso: 'Não é a Central de Atendimento: aqui é para quem quer entrar na Ceuma.', pos: '50% 35%', dias: 'Seg a sex' },
+  coord: { cat: 'Coordenações', aviso: 'Vá até as coordenações: lá você é encaminhado ao setor certo.', pos: '50% 15%', dias: 'Seg a sex' },
+  nadd: { cat: 'Apoio', aviso: '', pos: '50% 12%', dias: 'Seg a sex' },
+  reit: { cat: 'Institucional', aviso: 'Falar com a reitora só com agendamento. Financeiro é na Central de Atendimento.', pos: '50% 18%', dias: 'Seg a sex' },
+  oxy: { cat: 'Apoio', aviso: 'O crachá emitido aqui é só o da Oxygeni.', pos: '50% 40%', dias: 'Seg a sáb' },
+  cix: { cat: 'Inovação', aviso: 'Informações de exemplo: horário, contato e responsável ainda serão confirmados pelo CIX.', pos: '50% 50%', dias: 'Seg a sex' }
+};
+const CATS = ['Todos', 'Atendimento', 'Apoio', 'Coordenações', 'Institucional', 'Inovação'];
+const SUG = { ac: ['coord', 'cat', 'nadd'], av: ['cat', 'coord', 'reit'], pc: ['coord', 'nadd', 'oxy'], pv: ['coord', 'nadd', 'reit'], vi: ['mat', 'cat', 'reit'] };
+const MIN = [1, 4, 4, 4, 5];
+const norm = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const code = s => 'C' + (s.p + 1) + '·' + (s.andar === 'Térreo' ? 'T' : parseInt(s.andar, 10) + 'º');
+let ponto = null, destino = null, tipo = null, pk = null, cat = 'Todos', q = '';
+
+function passos(s) {
+  const p = PONTOS.find(x => x.id === (ponto || 'entrada1'));
+  if (!ponto || p.id === 'entrada1') return s.passos;
+  const ini = p.id === 'patio' ? 'Você está no pátio principal, na estátua do Pensador.' : p.patio ? 'Você está em: ' + p.nome + '. Vá até o pátio principal, na estátua do Pensador.' : 'Você está em: ' + p.nome + '. Siga as placas até o pátio principal, na estátua do Pensador.';
+  const i = s.passos.findIndex(t => /Pensador/.test(t));
+  return [ini, ...s.passos.slice(i >= 0 ? i + 1 : 0)];
+}
+function show(v) {
+  ['vTipo', 'vInicio', 'vSetor'].forEach(id => { $(id).hidden = id !== v; });
+  $('gReset').hidden = v === 'vTipo';
+  window.scrollTo({ top: 0 });
+}
+function drawTipo() {
+  const prof = tipo === 'professor';
+  $('gVoltarTipo').hidden = !tipo; $('gCol').hidden = !!tipo;
+  $('gEye').hidden = !tipo; $('gEye').textContent = prof ? 'Professor' : 'Aluno';
+  $('gTit').textContent = tipo ? (prof ? 'Professor calouro ou veterano?' : 'Aluno calouro ou veterano?') : 'Olá! Quem é você?';
+  $('gSubTipo').textContent = tipo ? 'Assim mostramos primeiro o que mais te ajuda.' : 'Toque na opção que melhor te descreve para começar.';
+  const ops = tipo
+    ? [['1º', 'Calouro', prof ? 'Começando a lecionar na Ceuma' : 'Primeiro semestre na Ceuma', '#1D5FD1', tipo[0] + 'c'], ['+', 'Veterano', prof ? 'Já leciona aqui' : 'Já estuda aqui', '#FFCF26', tipo[0] + 'v']]
+    : [['AL', 'Aluno', 'Estudo na Ceuma', '#1D5FD1', 't:aluno'], ['PR', 'Professor', 'Leciono na Ceuma', '#FFCF26', 't:professor'], ['VI', 'Visitante / evento', 'Congresso, palestra, vestibular ou visita', '#0E1A2B', 'vi']];
+  $('gOpts').innerHTML = ops.map(([sg, n, d, c, v]) => `<button type="button" class="gopt" data-v="${v}"><span class="bd" style="background:${c};color:${c === '#FFCF26' ? '#0E1A2B' : '#fff'}">${sg}</span><span class="tx"><b>${n}</b><small>${d}</small></span>${GO}</button>`).join('');
+  show('vTipo');
+}
+function drawInicio() {
+  $('gChips').innerHTML = CATS.map(c => `<button type="button" aria-pressed="${c === cat}" data-c="${c}">${c}</button>`).join('');
+  const sug = SUG[pk] || [];
+  const qq = norm(q.trim());
+  const ord = [...SET].sort((a, b) => (sug.indexOf(a.id) < 0 ? 99 : sug.indexOf(a.id)) - (sug.indexOf(b.id) < 0 ? 99 : sug.indexOf(b.id)));
+  const hit = ord.filter(s => (!qq || norm(s.nome + ' ' + s.assuntos).includes(qq)) && (cat === 'Todos' || EXTRA[s.id].cat === cat));
+  $('gLista').innerHTML = hit.length ? hit.map(s => `<div class="gcard">
+    <div class="ft"><img src="${s.foto}" alt="Entrada de ${esc(s.nome)}" style="object-position:${EXTRA[s.id].pos}" loading="lazy"></div>
+    <div class="hd"><span class="gcode">${code(s)}</span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="nm">${esc(s.nome.replace(' · Ceuma Innovation Experience', ''))}</span>${sug.includes(s.id) ? '<span class="gpv">Para você</span>' : ''}</div><span class="wh">${esc(s.onde)} · ${esc(s.horario)}</span></div></div>
+    <div class="gass">${s.assuntos.split(', ').slice(0, 4).map(a => `<span>${esc(a[0].toUpperCase() + a.slice(1))}</span>`).join('')}</div>
+    <div class="ct"><small>${esc(s.contato)}</small><button type="button" class="gcc" data-id="${s.id}">Como chegar <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  </div>`).join('') : '<div style="padding:16px;font-size:14px;color:#5C6270">Nenhum setor encontrado. Tente outra palavra.</div>';
+  show('vInicio');
+}
+function drawSetor() {
+  const s = SET.find(x => x.id === destino); const e = EXTRA[s.id];
+  const p = PONTOS.find(x => x.id === ponto);
+  $('sNome').textContent = s.nome.replace(' · Ceuma Innovation Experience', '');
+  $('sFrom').textContent = p ? 'Saindo de: ' + p.nome : 'Saindo da entrada principal';
+  $('sWhere').textContent = s.onde; $('sMin').textContent = '≈ ' + MIN[s.p] + ' min a pé';
+  const comFoto = !!s.nav && (!ponto || ponto === 'entrada1');
+  $('btnNav').hidden = !comFoto; $('sNoFoto').hidden = comFoto;
+  if (comFoto) { $('sCapa').src = s.nav[0][0]; $('sQtd').textContent = 'Rota com fotos · ' + s.nav.length + ' passos'; }
+  else $('sNoFoto').textContent = 'A rota com fotos sai da Entrada 1. Daqui, siga os passos abaixo.';
+  $('sPassos').innerHTML = passos(s).map((t, i, a) => `<li><b>${i === a.length - 1 ? '✓' : i + 1}</b><span>${esc(t)}</span></li>`).join('');
+  $('sInfo').innerHTML = [['Dias', e.dias], ['Horário', s.horario], ['Resolve', s.assuntos], ['Contato', s.contato.replace(' · ', '\n')], ['Atende', s.quem]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  $('sAviso').hidden = !e.aviso; $('sAviso').lastChild.textContent = e.aviso;
+  show('vSetor');
+}
+function render() { if (!pk) drawTipo(); else if (!destino) drawInicio(); else drawSetor(); }
+$('gOpts').addEventListener('click', e => { const b = e.target.closest('.gopt'); if (!b) return; const v = b.dataset.v; if (v.startsWith('t:')) tipo = v.slice(2); else { pk = v; tipo = null; } render(); });
+$('gVoltarTipo').addEventListener('click', () => { tipo = null; render(); });
+$('gChips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { cat = b.dataset.c; drawInicio(); } });
+$('gQ').addEventListener('input', e => { q = e.target.value; drawInicio(); $('gQ').focus(); });
+$('gLista').addEventListener('click', e => { const b = e.target.closest('.gcc'); if (b) { destino = b.dataset.id; render(); } });
+$('gVoltar').addEventListener('click', () => { destino = null; render(); });
+$('gReset').addEventListener('click', () => { pk = null; tipo = null; destino = null; render(); });
+function fromHash() {
+  const h = (location.hash || '').slice(1); ponto = PONTOS.some(p => p.id === h) ? h : null;
+  const p = PONTOS.find(x => x.id === ponto);
+  $('gAqui').hidden = !p; if (p) $('gAquiTxt').textContent = 'Você está em: ' + p.nome;
+  $('gSub').textContent = p ? 'Ceuma Renascença · caminhos a partir daqui' : 'Ceuma Renascença · caminhos a partir da entrada principal';
+  if (!$('nav').hidden) navClose();
+  destino = null; render();
+}
+
+const ICS = { 0: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg>', 70: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-7a4 4 0 0 1 4-4h9M15 5l4 4-4 4"/></svg>', fim: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>' };
+let ni = 0;
+function navShow() {
+  const s = SET.find(x => x.id === destino); const st = s.nav[ni]; const fim = st[1] === 'fim';
+  $('nImg').src = st[0]; $('nImg').alt = st[2];
+  $('nTit').textContent = 'Indo para o ' + (s.id === 'cix' ? 'CIX' : s.nome);
+  $('nSub').textContent = 'Saindo de: ' + PONTOS.find(p => p.id === ponto).nome;
+  $('nBar').innerHTML = s.nav.map((_, i) => `<i class="${i <= ni ? 'on' : ''}"></i>`).join('');
+  $('nFloor').hidden = fim; $('nPin').hidden = !fim; $('nBack').hidden = ni === 0 || fim; $('nBtns').hidden = !fim; $('nHint').hidden = ni > 0 || fim;
+  if (s.rota) { const c = s.rota[Math.min(ni, s.rota.length - 1)]; $('nMiniDot').style.left = c[0] + '%'; $('nMiniDot').style.top = c[1] + '%'; $('nMiniIn').style.transform = `translate(${48 - c[0] / 100 * 900}px,${48 - c[1] / 100 * 573}px)`; } $('nMini').hidden = !s.rota || fim;
+  if (!fim) $('nRot').style.transform = 'rotate(' + st[1] + 'deg)';
+  $('nIc').innerHTML = ICS[st[1]] || ICS[0]; $('nIc').className = 'ic' + (fim ? ' fim' : '');
+  $('nPasso').textContent = fim ? 'Destino' : 'Passo ' + (ni + 1) + ' de ' + (s.nav.length - 1);
+  $('nTxt').textContent = st[2];
+  $('nPrev').disabled = ni === 0; $('nPrev').style.opacity = ni === 0 ? .4 : 1;
+  $('nNext').textContent = fim ? 'Concluir' : 'Cheguei aqui · Próximo →'; $('nNext').className = 'next' + (fim ? ' fim' : '');
+  const nx = s.nav[ni + 1]; if (nx) { const im = new Image(); im.src = nx[0]; }
+  if (typeof render2 === 'function') render2();
+}
+let andando = false;
+const cache = {};
+function preload() { const s = SET.find(x => x.id === destino); (s.nav || []).forEach(n => { if (!cache[n[0]]) { const im = new Image(); im.decoding = 'async'; im.src = n[0]; cache[n[0]] = im.decode ? im.decode().catch(() => {}) : Promise.resolve(); } }); }
+function navGo(d) {
+  const s = SET.find(x => x.id === destino); const n = ni + d; if (n < 0 || andando) return; if (n >= s.nav.length) { navClose(); return; }
+  if (modo !== 'foto' || matchMedia('(prefers-reduced-motion: reduce)').matches) { ni = n; navShow(); return; }
+  andando = true; const im = $('nImg'); im.classList.add(d > 0 ? 'go' : 'in');
+  const src = s.nav[n][0]; preload();
+  Promise.all([cache[src] || Promise.resolve(), new Promise(r => setTimeout(r, d > 0 ? 430 : 10))]).then(() => {
+    ni = n; navShow(); im.classList.remove('go'); im.classList.add('in'); void im.offsetWidth; im.classList.remove('in'); andando = false;
+  });
+}
+function navClose() { $('nav').hidden = true; document.body.style.overflow = ''; }
+$('btnNav').addEventListener('click', () => { ni = 0; modo = 'foto'; preload(); $('rVideo').pause(); $('nav').hidden = false; document.body.style.overflow = 'hidden'; navShow(); });
+$('nNext').addEventListener('click', () => navGo(1));
+$('nFloor').addEventListener('click', () => navGo(1));
+$('nBack').addEventListener('click', () => navGo(-1));
+$('nMini').addEventListener('click', () => { modo = 'mapa'; render2(); });
+$('nPrev').addEventListener('click', () => navGo(-1));
+$('nX').addEventListener('click', navClose);
+document.addEventListener('keydown', e => { if ($('nav').hidden) return; if (e.key === 'ArrowRight') navGo(1); if (e.key === 'ArrowLeft') navGo(-1); if (e.key === 'Escape') navClose(); });
+let sx = null;
+$('nav').addEventListener('pointerdown', e => { if (!e.target.closest('button') && modo === 'foto') sx = e.clientX; });
+$('nav').addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) navGo(dx < 0 ? 1 : -1); });
+
+let modo = 'mapa';
+const M = (a, b) => Math.hypot((b[0] - a[0]) * 6.7, (b[1] - a[1]) * 4.26);
+function gmShow() {
+  const s = SET.find(x => x.id === destino), R = s.rota, st = s.nav[ni], fim = st[1] === 'fim';
+  const box = $('gmMap').getBoundingClientRect(), W = box.width, H = box.height;
+  const iw = Math.max(W * 3.2, 900), ih = iw * 891 / 1400, inn = $('gmIn');
+  inn.style.width = iw + 'px'; inn.style.height = ih + 'px';
+  const c = R[ni], tx = W / 2 - c[0] / 100 * iw, ty = H * 0.56 - c[1] / 100 * ih;
+  inn.style.transform = `translate(${tx}px,${ty}px)`;
+  const pts = a => a.map(p => p[0] + ',' + p[1]).join(' ');
+  $('gmDone').setAttribute('points', pts(R.slice(0, ni + 1)));
+  $('gmTodo').setAttribute('points', pts(R.slice(ni))); $('gmTodo2').setAttribute('points', pts(R.slice(ni)));
+  $('gmDot').style.left = c[0] + '%'; $('gmDot').style.top = c[1] + '%';
+  const nx = R[Math.min(ni + 1, R.length - 1)], pv = R[Math.max(ni - 1, 0)], a = fim ? pv : c, b = fim ? c : nx;
+  const ang = Math.atan2((b[1] - a[1]) * ih / 100, (b[0] - a[0]) * iw / 100) * 180 / Math.PI + 90;
+  $('gmCone').style.transform = `rotate(${ang}deg)`;
+  const d = R[R.length - 1]; $('gmDest').style.left = d[0] + '%'; $('gmDest').style.top = d[1] + '%';
+  $('gmLbl').style.left = d[0] + '%'; $('gmLbl').style.top = d[1] + '%'; $('gmLbl').textContent = s.id === 'cix' ? 'CIX' : s.nome;
+  let rest = 0; for (let i = ni; i < R.length - 1; i++) rest += M(R[i], R[i + 1]);
+  const seg = fim ? 0 : M(R[ni], R[ni + 1]);
+  $('gmIc').innerHTML = (ICS[st[1]] || ICS[0]).replace(/width="26" height="26"/, 'width="40" height="40"');
+  $('gmDist').textContent = fim ? 'Destino' : Math.max(5, Math.round(seg / 5) * 5) + ' m';
+  $('gmTxt').textContent = st[2];
+  const n2 = s.nav[ni + 1]; $('gmNext').textContent = n2 ? 'Depois: ' + n2[2] : '';
+  const min = Math.max(1, Math.round(rest / 1.2 / 60)); const t = new Date(Date.now() + rest / 1.2 * 1000);
+  $('gmTime').textContent = fim ? 'Chegou' : min + ' min';
+  $('gmMeta').textContent = fim ? 'Você está no ' + (s.id === 'cix' ? 'CIX' : s.nome) : Math.round(rest) + ' m · chegada ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+  $('gmPipImg').src = st[0];
+  $('gmPrev').disabled = ni === 0; $('gmPrev').style.opacity = ni === 0 ? .4 : 1;
+  $('gmNextBtn').textContent = fim ? 'Concluir' : 'Cheguei aqui · Próximo →';
+  $('gmNextBtn').style.background = fim ? '#FFCF26' : '#1A73E8'; $('gmNextBtn').style.color = fim ? '#0E1A2B' : '#fff';
+}
+function render2() { $('gm').hidden = modo !== 'mapa'; if (modo === 'mapa') gmShow(); }
+$('gmNextBtn').addEventListener('click', () => navGo(1));
+$('gmPrev').addEventListener('click', () => navGo(-1));
+$('gmX').addEventListener('click', navClose);
+$('gmPip').addEventListener('click', () => { modo = 'foto'; render2(); });
+$('nMapa').addEventListener('click', () => { modo = 'mapa'; render2(); });
+window.addEventListener('resize', () => { if (!$('nav').hidden && modo === 'mapa') gmShow(); });
+window.addEventListener('hashchange', fromHash);
+fromHash();
+}
+</script>
+</body>
+</html>
